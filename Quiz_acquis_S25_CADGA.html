@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz des acquis – Session 25 – CADGA</title>
+<style>
+:root{--vert:#45967C;--bleu:#247091;--violet:#484596;--ok:#2e7d4f;--ko:#c0392b;--fond:#f4f6f8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--fond);color:#222;line-height:1.45}
+.wrap{max-width:900px;margin:0 auto;padding:18px 14px 130px}
+.banner{background:var(--vert);color:#fff;border-radius:14px;padding:16px 20px;box-shadow:0 3px 10px rgba(0,0,0,.15);margin-bottom:16px}
+.banner h1{margin:0;font-size:1.45rem}
+.banner p{margin:4px 0 0;opacity:.95}
+.card{background:#fff;border-left:6px solid var(--bleu);border-radius:12px;padding:18px 20px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:14px}
+.tag{display:inline-block;background:var(--violet);color:#fff;border-radius:20px;padding:3px 12px;font-size:.85rem;margin:0 6px 8px 0}
+.fmt{display:inline-block;background:#e7f1f6;color:var(--bleu);border-radius:20px;padding:3px 12px;font-size:.85rem;font-weight:600}
+.prog{height:8px;background:#dde3e8;border-radius:6px;overflow:hidden;margin:6px 0 14px}
+.prog div{height:100%;background:var(--vert);transition:width .3s}
+h2{margin:.2em 0 .6em;font-size:1.15rem;color:var(--bleu)}
+.q{font-size:1.1rem;font-weight:600;margin:6px 0 12px}
+.aff{font-size:1.08rem;background:#f3f2fb;border-radius:10px;padding:12px 14px;margin:0 0 12px;font-style:italic}
+.opt,.it{display:block;width:100%;text-align:left;background:#fff;border:2px solid #cfd8de;border-radius:10px;padding:10px 14px;margin:7px 0;font-size:1rem;cursor:pointer;font-family:inherit;color:#222}
+.opt:hover:not([disabled]),.it:hover:not([disabled]){border-color:var(--bleu);background:#f0f7fa}
+.good{border-color:var(--ok)!important;background:#e6f4ec!important}
+.bad{border-color:var(--ko)!important;background:#fbeaea!important}
+.sel{border-color:var(--violet)!important;background:#efeefa!important}
+button[disabled]{cursor:default}
+.grid2{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+.ans{min-height:48px;border:2px dashed #b8c4cc;border-radius:10px;padding:6px 10px;margin:8px 0}
+.ans ol{margin:4px 0;padding-left:22px}
+.small{font-size:.9rem;color:#5b6a72}
+.expl{margin-top:12px;padding:12px 14px;border-radius:10px;background:#f3f2fb;border-left:5px solid var(--violet)}
+.expl b.v{color:var(--ok)} .expl b.x{color:var(--ko)}
+.btn{background:var(--bleu);color:#fff;border:0;border-radius:10px;padding:10px 20px;font-size:1rem;cursor:pointer;margin:10px 8px 0 0;font-family:inherit}
+.btn.sec{background:#fff;color:var(--bleu);border:2px solid var(--bleu)}
+input[type=text]{width:100%;padding:11px 12px;font-size:1rem;border:2px solid #cfd8de;border-radius:10px;font-family:inherit}
+.docs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+.doc{border:1px solid #9aa9b3;background:#fff;padding:10px;font-size:.88rem}
+.doc .ttl{font-weight:800;letter-spacing:.5px;margin-bottom:4px}
+.doc table{border-collapse:collapse;width:100%;margin-top:6px}
+.doc th{background:#e8edf0;border:1px solid #9aa9b3;padding:4px 6px;text-align:left}
+.doc td{border:1px solid #9aa9b3;padding:4px 6px}
+.spot{cursor:pointer}
+.spot:hover{background:#fff6d6}
+tr.spot.good td,tr.spot.bad td{background:inherit}
+tr.spot.good{background:#e6f4ec} tr.spot.bad{background:#fbeaea}
+.conv{border:1px solid #9aa9b3;background:#fff;padding:6px 10px;font-size:.95rem}
+.conv div.spot{padding:6px 8px;border-radius:6px;margin:2px 0;border:2px solid transparent}
+.mail{border:1px solid #c9d3d9;border-radius:10px;overflow:hidden;margin-bottom:10px}
+.mail .hd{background:#eef2f4;padding:8px 14px;font-size:.92rem}.mail .hd span{color:#5b6a72;display:inline-block;min-width:58px}
+.mail .obj{font-weight:700}.mail .bd{padding:10px 14px;white-space:pre-line}
+.mrow{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;align-items:center;margin:8px 0}
+.mleft{font-weight:600;background:#e7f1f6;border-radius:8px;padding:9px 12px}
+.msel{width:100%;padding:9px 10px;font-size:.98rem;border:2px solid #cfd8de;border-radius:8px;font-family:inherit;background:#fff}
+@media(max-width:640px){.mrow{grid-template-columns:1fr}}
+.ftxt{font-size:1.08rem;line-height:2.3}
+.fsel{font-size:1rem;padding:4px 6px;border:2px solid #cfd8de;border-radius:8px;font-family:inherit;background:#fff;max-width:100%}
+.errq{border-bottom:1px solid #e3e8ec;padding:8px 0}.errq p{margin:4px 0}.ev{color:var(--ko)}.eb{color:var(--ok);font-weight:600}
+.res{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e3e8ec}
+.lvl{border-radius:20px;padding:3px 12px;color:#fff;font-size:.88rem;white-space:nowrap}
+.acq{background:var(--ok)} .enc{background:#d68910} .rev{background:var(--ko)}
+ul.revoir li{margin:6px 0}
+.score{font-size:2rem;font-weight:700;color:var(--vert)}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:3px solid var(--vert);text-align:center;font-size:.78rem;color:#555;padding:6px}
+@media(max-width:640px){.docs,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">
+    <h1>Quiz des acquis – Session 25</h1>
+    <p>Dossier incomplet · Relancer · Délégation · Rendre compte · Anglais · Client mécontent</p>
+  </div>
+  <div id="app"></div>
+</div>
+<footer>Support de formation - Chrystelle THEOPHILE - MAJ 12-2026 - Quiz des acquis S25 CADGA</footer>
+
+<script>
+// ===== Enregistrement des résultats (Google Sheets) =====
+// Collez entre les guillemets l'adresse de l'application Web (elle finit par /exec).
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbycVcC5I860JYdOz400XLzxiHpFklxJ0aKNhCBSfIDGzlqYlAAvMF00idbCBfU1vc_r/exec";
+const QUIZ_NOM = "Quiz des acquis S25";
+const GROUPE = "CADGA";
+// =========================================================
+const VF="Choisissez la bonne réponse et sa justification.";
+const MANCHES = [
+ {nom:"Manche 1 – Mémoriser", qs:[
+  {t:"match", q:"Associez chaque notion à sa définition.",
+   pairs:[["L'échéance","La date à laquelle une action doit être faite ou vérifiée"],["Rendre compte","Informer son responsable de ce qui est fait, de ce qui reste et de ce qu'il doit décider"],["La traçabilité","Garder une trace datée de chaque action : qui, quoi, quand, par quel canal"],["La relance","Rappeler à un interlocuteur une action attendue, avec une date limite"]],
+   e:"Ces quatre notions vont ensemble : je <b>relance</b> avec une <b>échéance</b>, je <b>trace</b> ce que je fais, et je <b>rends compte</b> sans attendre qu'on me le demande.",
+   r:"Relance, échéance, traçabilité et compte rendu"},
+  {t:"qcm", q:"Selon le RGPD, quelles informations peut-on demander à un client pour constituer son dossier ?",
+   o:["Uniquement celles qui sont nécessaires au traitement de sa demande","Toutes celles qui peuvent être utiles un jour","Celles que le responsable souhaite, sans limite","Celles que le client accepte de donner, quelles qu'elles soient"], a:0,
+   e:"C'est le principe de <b>minimisation</b> : on ne collecte que les données <b>strictement nécessaires</b>. Certains secteurs ont même une liste limitative des pièces qu'on a le droit de demander.",
+   r:"RGPD et pièces demandées"},
+  {t:"match", q:"Associez chaque phrase en anglais à sa traduction.",
+   pairs:[["Could you spell your name, please?","Pourriez-vous épeler votre nom, s'il vous plaît ?"],["Please hold the line.","Ne quittez pas, s'il vous plaît."],["She is not available at the moment.","Elle n'est pas disponible pour le moment."],["May I take a message?","Puis-je prendre un message ?"]],
+   e:"Quatre phrases types de l'accueil téléphonique, à connaître par cœur : <b>spell</b> = épeler, <b>hold the line</b> = ne pas quitter, <b>available</b> = disponible, <b>take a message</b> = prendre un message.",
+   r:"Anglais : phrases types"},
+  {t:"order", q:"Remettez dans l'ordre le traitement d'un dossier incomplet.",
+   items:["Contrôler chaque pièce reçue","Lister ce qui manque ou n'est pas conforme","Envoyer une relance précise, avec une date limite","Noter la relance dans le suivi du dossier","À l'échéance, vérifier puis relancer ou informer le responsable"],
+   e:"On <b>contrôle</b> avant de relancer, on relance de façon <b>précise</b>, on <b>trace</b>, puis on fait le <b>point à l'échéance</b> : un dossier ne doit jamais rester en attente sans suite.",
+   r:"Traiter un dossier incomplet"}
+ ]},
+ {nom:"Manche 2 – Comprendre", qs:[
+  {t:"qcm", f:"Vrai ou faux ?", aff:"« Un fournisseur ne répond pas à mon mail depuis une semaine : je préfère attendre encore, relancer, c'est déranger. »", q:VF,
+   o:["Faux : relancer à l'échéance fait partie du suivi normal d'un dossier, poliment et avec une nouvelle date limite","Vrai : on ne relance jamais un fournisseur","Vrai : il finira bien par répondre","Faux : il faut relancer tous les jours jusqu'à la réponse"], a:0,
+   e:"Une relance n'est pas une agression : c'est un <b>rappel courtois</b> qui fait avancer le dossier. Sans relance, c'est vous qui serez en retard vis-à-vis de votre responsable ou du client. On relance à l'<b>échéance</b>, en changeant de canal si besoin (mail puis téléphone).",
+   r:"Relancer sans attendre"},
+  {t:"qcm", f:"Vrai ou faux ?", aff:"« Une relance par téléphone n'a pas besoin d'être notée : la personne a bien entendu. »", q:VF,
+   o:["Faux : on note la date, l'heure, l'interlocuteur et sa réponse dans le suivi du dossier","Vrai : seuls les écrits se conservent","Vrai : noter un appel est une perte de temps","Faux : il faut enregistrer l'appel en audio"], a:0,
+   e:"Sans <b>trace</b>, impossible de prouver qu'on a relancé, ni pour une collègue de reprendre le dossier. L'appel se note dans l'<b>historique</b> (CRM, tableau de suivi).",
+   r:"Tracer ses relances"},
+  {t:"qcm", f:"Vrai ou faux ?", aff:"« Une pièce d'identité expirée depuis deux mois est acceptable si la photo est ressemblante. »", q:VF,
+   o:["Faux : la pièce n'est pas conforme, on demande une pièce en cours de validité","Vrai : deux mois, ce n'est pas grave","Vrai : c'est la photo qui compte","Faux : on refuse le dossier sans rien dire"], a:0,
+   e:"Le dossier peut être <b>complet</b> sans être <b>conforme</b>. Une pièce expirée se signale précisément dans la relance : « votre pièce d'identité a expiré le… ».",
+   r:"Vérifier la conformité"},
+  {t:"qcm", f:"Vrai ou faux ?", aff:"« Rendre compte, c'est répondre à son responsable quand il demande où en est le dossier. »", q:VF,
+   o:["Faux : c'est prendre l'initiative d'informer, au bon moment, sans attendre la question","Vrai : on n'interrompt pas un responsable","Vrai : seulement quand le dossier est terminé","Faux : c'est envoyer tous ses mails en copie"], a:0,
+   e:"Rendre compte est une démarche <b>active</b> : on informe au bon moment (à l'échéance, en cas de problème, à la fin), de façon <b>courte</b> et <b>classée</b>.",
+   r:"Rendre compte à sa hiérarchie"}
+ ]},
+ {nom:"Manche 3 – Vocabulaire pro", qs:[
+  {t:"fill", q:"Complétez ce texte sur une demande de remise.",
+   text:"Un client demande une remise : ce n'est pas à moi d'en {0}. Je {1} sa demande à mon responsable et j'informe le client du {2} de réponse.",
+   ans:["décider","transmets","délai"], extra:["parler","oublie","prix"],
+   e:"Une remise, un geste commercial, un remboursement : c'est au responsable de <b>décider</b>. Je <b>transmets</b> à la bonne personne, et le client repart en sachant <b>quand</b> il aura une réponse.",
+   r:"Savoir ce qui relève de moi"},
+  {t:"fill", q:"Complétez ce texte sur le suivi d'une relance.",
+   text:"Après ma relance du lundi, je fixe une {0} de suivi au jeudi. Jeudi, rien n'est arrivé : je {1} par téléphone et je note l'appel dans l'{2} du dossier.",
+   ans:["échéance","relance","historique"], extra:["facture","archive","supprime"],
+   e:"Chaque relance a son <b>échéance</b>. Sans réponse, on <b>relance</b> par un autre canal (souvent le téléphone) et on garde tout dans l'<b>historique</b>.",
+   r:"Suivre une relance"},
+  {t:"fill", q:"Complétez ce texte sur le client mécontent.",
+   text:"Un client exprime son insatisfaction et attend une solution : c'est une {0}. Si le désaccord persiste et prend une tournure financière ou juridique, on parle de {1}. Dans les deux cas, je commence par {2}, sans l'interrompre.",
+   ans:["réclamation","litige","l'écouter"], extra:["commande","devis","le contredire"],
+   e:"La <b>réclamation</b> se traite souvent au premier niveau. Le <b>litige</b> remonte à la hiérarchie. Et tout commence par l'<b>écoute</b> : c'est ce que nous allons travailler aujourd'hui.",
+   r:"Réclamation et litige"}
+ ]},
+ {nom:"Manche 4 – Appliquer", qs:[
+  {t:"qcm", q:"Organisme de formation : le dossier d'inscription d'une stagiaire contient toutes les pièces, mais le formulaire n'est pas signé. La session commence lundi. Que faites-vous ?",
+   o:["Vous la relancez en précisant qu'il manque sa signature et pour quand vous en avez besoin","Vous transmettez le dossier : toutes les pièces sont là","Vous signez à sa place pour gagner du temps","Vous attendez lundi pour la faire signer sur place sans prévenir"], a:0,
+   e:"Le dossier est complet mais <b>pas conforme</b>. La relance dit <b>quoi</b> (la signature), <b>pourquoi</b> et <b>pour quand</b>. Et on ne signe jamais à la place de quelqu'un.",
+   r:"Vérifier la conformité"},
+  {t:"qcm", q:"Garage automobile : un client attend sa voiture depuis une heure de plus que prévu. Il vous demande, à l'accueil, de lui offrir la vidange. Que faites-vous ?",
+   o:["Vous vous excusez pour l'attente, vous transmettez sa demande au chef d'atelier et vous lui dites quand il aura la réponse","Vous acceptez : le client a raison d'être mécontent","Vous refusez : ce n'est pas la faute de l'accueil","Vous lui conseillez d'écrire à la direction"], a:0,
+   e:"Un geste commercial ne relève pas de l'accueil : on <b>écoute</b>, on <b>s'excuse pour la gêne</b>, on <b>transmet</b> à la personne qui décide et on <b>annonce la suite</b>, sans rien promettre.",
+   r:"Savoir ce qui relève de moi"},
+  {t:"spot", q:"Ce compte rendu à la responsable contient une phrase qui n'a rien à y faire. Cliquez sur la ligne à corriger.",
+   html:`<div class="conv">
+    <div class="spot" data-i="0"><b>Objet :</b> Dossier de M. Paul GARNIER – pièces manquantes</div>
+    <div class="spot" data-i="1">Bonjour Madame RENAUD,</div>
+    <div class="spot" data-i="2">Le dossier d'inscription de M. GARNIER est incomplet : il manque son RIB et son justificatif de domicile.</div>
+    <div class="spot" data-i="3">Je l'ai relancé par mail ce matin, avec une réponse attendue avant vendredi 12 h.</div>
+    <div class="spot" data-i="4">À mon avis, il n'est pas très sérieux et on ne devrait pas le retenir.</div>
+    <div class="spot" data-i="5">Je fais le point avec vous vendredi après-midi.</div></div>`,
+   a:4, e:"Un compte rendu reste <b>factuel</b> : des faits, des actions, des échéances. Un jugement personnel sur la personne n'a pas sa place, c'est à la responsable de décider.",
+   r:"Rendre compte à sa hiérarchie"},
+  {t:"qcm", q:"Vous envoyez une relance le vendredi 4 décembre. Le client a 5 jours ouvrés pour répondre (du lundi au vendredi). Quelle date limite indiquez-vous ?",
+   o:["Le vendredi 11 décembre","Le mercredi 9 décembre","Le mardi 8 décembre","Le lundi 14 décembre"], a:0,
+   e:"On compte <b>5 jours ouvrés</b> à partir du lendemain : lundi 7, mardi 8, mercredi 9, jeudi 10, <b>vendredi 11</b>. Les samedis et dimanches ne comptent pas.",
+   r:"Calculer un délai"},
+  {t:"qcm", q:"Hôtel, 15 h : un client élève la voix à la réception car sa chambre n'est pas prête, alors que l'arrivée est prévue à partir de 14 h. Quelle est votre première réaction ?",
+   o:["Le laisser s'exprimer sans l'interrompre, puis reformuler et vous excuser pour la gêne","Lui expliquer tout de suite que le ménage a pris du retard","Lui demander de se calmer avant de l'écouter","Lui proposer une nuit gratuite pour l'apaiser"], a:0,
+   e:"Un client en colère a d'abord besoin d'être <b>entendu</b>. <b>Se justifier n'apaise pas</b> : expliquer tout de suite que le ménage a pris du retard, c'est lui donner l'impression qu'on cherche une excuse au lieu de l'écouter. « Calmez-vous » produit l'effet inverse, et une nuit gratuite n'est pas à vous de la promettre. On <b>écoute</b>, on <b>reformule</b>, on <b>s'excuse pour la gêne</b>, puis on cherche une solution.",
+   r:"Accueillir un client mécontent"}
+ ]}
+];
+
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function prep(){MANCHES.forEach(m=>m.qs.forEach(q=>{if(q.t==='qcm'){const b=q.o0?q.o0[q.a0]:q.o[q.a];q.o0=q.o0||q.o;q.a0=q.a0??q.a;q.o=shuffle(q.o0);q.a=q.o.indexOf(b)}}))}
+prep();
+
+const total = MANCHES.reduce((s,m)=>s+m.qs.length,0);
+let st;
+const app = document.getElementById('app');
+const esc = s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FMT={fill:"Texte à trous",qcm:"Choix unique",match:"Associer",order:"Remettre dans l'ordre",spot:"Repérer l'erreur"};
+
+function reset(nom){st={nom,m:0,i:0,done:0,score:MANCHES.map(()=>0),rate:[],err:[]}}
+
+function accueil(){
+ app.innerHTML=`<div class="card"><h2>Bienvenue !</h2>
+ <p>${total} questions en 4 manches : <b>mémoriser</b>, <b>comprendre</b>, <b>vocabulaire pro</b>, puis <b>appliquer</b> à des situations nouvelles. Plusieurs formats : texte à trous, choix unique, vrai ou faux justifié, associer, remettre dans l'ordre, repérer l'erreur. Une explication s'affiche après chaque réponse.</p>
+ <p><b>Votre prénom :</b></p><input type="text" id="nm" placeholder="Votre prénom" autocomplete="off">
+ <button class="btn" id="go">Commencer</button></div>`;
+ const go=()=>{const v=document.getElementById('nm').value.trim();if(!v){document.getElementById('nm').focus();return}reset(v);question()};
+ document.getElementById('go').onclick=go;
+ document.getElementById('nm').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+
+function mailHtml(m){return `<div class="mail"><div class="hd"><div><span>De :</span> ${m.de}</div><div><span>À :</span> ${m.a}</div><div><span>Date :</span> ${m.date}</div><div class="obj"><span>Objet :</span> ${m.obj}</div></div><div class="bd">${m.bd}</div></div>`}
+function entete(m,q){return `<span class="tag">${m.nom} · ${st.i+1}/${m.qs.length}</span><span class="fmt">${q.f||FMT[q.t]}</span>
+ <div class="prog"><div style="width:${st.done/total*100}%"></div></div>`}
+
+function question(){
+ const m=MANCHES[st.m], q=m.qs[st.i];
+ let body='';
+ if(q.t==='qcm'){
+  body=`${q.mail?mailHtml(q.mail):''}${q.aff?`<p class="aff">${q.aff}</p>`:''}<p class="q">${q.q}</p>
+  ${q.o.map((t,k)=>`<button class="opt" data-k="${k}">${t}</button>`).join('')}`;
+ } else if(q.t==='match'){
+  const L=shuffle(q.pairs.map((p,i)=>i)), R=shuffle(q.pairs.map((p,i)=>i));
+  body=`<p class="q">${q.q}</p><p class="small">Pour chaque élément, choisissez sa définition dans la liste, puis validez.</p>
+  ${L.map(i=>`<div class="mrow"><div class="mleft">${q.pairs[i][0]}</div><select class="msel" data-i="${i}"><option value="">— Choisir —</option>${R.map(j=>`<option value="${j}">${q.pairs[j][1]}</option>`).join('')}</select></div>`).join('')}
+  <button class="btn" id="mval" disabled>Valider</button>`;
+ } else if(q.t==='fill'){
+  const bank=shuffle(q.ans.concat(q.extra));
+  const txt=q.text.replace(/\{(\d)\}/g,(m,n)=>`<select class="fsel" data-n="${n}"><option value="">…</option>${bank.map(w=>`<option value="${esc(w)}">${w}</option>`).join('')}</select>`);
+  body=`<p class="q">${q.q}</p><p class="small">Choisissez le bon mot dans chaque liste, puis validez. Attention : certains mots sont en trop.</p>
+  <p class="ftxt">${txt}</p><button class="btn" id="fval" disabled>Valider</button>`;
+ } else if(q.t==='order'){
+  let S;do{S=shuffle(q.items.map((x,i)=>i))}while(S.some((v,k)=>v===k));
+  body=`<p class="q">${q.q}</p><p class="small">Cliquez sur les étapes dans le bon ordre.</p>
+  <div>${S.map(i=>`<button class="it O" data-i="${i}">${q.items[i]}</button>`).join('')}</div>
+  <div class="ans"><ol id="ol"></ol></div>
+  <button class="btn sec" id="clr">Recommencer l'ordre</button><button class="btn" id="val" disabled>Valider</button>`;
+ } else if(q.t==='spot'){
+  body=`<p class="q">${q.q}</p>${q.html}`;
+ }
+ app.innerHTML=`<div class="card">${entete(m,q)}${body}<div id="fb"></div></div>`;
+ window.scrollTo(0,0);
+ if(q.t==='qcm') app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+   app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;const n=+x.dataset.k;if(n===q.a)x.classList.add('good');else if(x===b)x.classList.add('bad')});
+   fin(+b.dataset.k===q.a,'',{votre:q.o[+b.dataset.k],bonne:q.o[q.a]})});
+ if(q.t==='match'){
+  const sels=[...app.querySelectorAll('.msel')], mv=document.getElementById('mval');
+  sels.forEach(x=>x.onchange=()=>{mv.disabled=sels.some(y=>y.value==='')});
+  mv.onclick=()=>{let err=0;const vv=[],bb=[];sels.forEach(x=>{const lab=q.pairs[+x.dataset.i][0];if(x.value!==x.dataset.i){vv.push(lab+' → '+(q.pairs[+x.value]?q.pairs[+x.value][1]:''));bb.push(lab+' → '+q.pairs[+x.dataset.i][1])}});sels.forEach(x=>{x.disabled=true;const ok=x.value===x.dataset.i;x.classList.add(ok?'good':'bad');if(!ok){err++;x.insertAdjacentHTML('afterend',`<div class="small" style="color:var(--ok);margin:0;grid-column:1/-1;text-align:right">Bonne réponse : ${q.pairs[+x.dataset.i][1]}</div>`)}});
+   mv.disabled=true;fin(err===0,err?`${err} erreur${err>1?'s':''} d'association.`:'',{votre:vv.join('<br>'),bonne:bb.join('<br>')})};
+ }
+ if(q.t==='fill'){
+  const sels=[...app.querySelectorAll('.fsel')], fv=document.getElementById('fval');
+  sels.forEach(x=>x.onchange=()=>{fv.disabled=sels.some(y=>y.value==='')});
+  fv.onclick=()=>{let err=0;const vv=[],bb=[];sels.forEach(x=>{const g=q.ans[+x.dataset.n];if(x.value!==g){vv.push(x.value);bb.push(g)}});sels.forEach(x=>{x.disabled=true;const good=q.ans[+x.dataset.n];const ok=x.value===good;x.classList.add(ok?'good':'bad');if(!ok){err++;x.insertAdjacentHTML('afterend',` <b style="color:var(--ok)">(${good})</b>`)}});
+   fv.disabled=true;fin(err===0,err?`${err} mot${err>1?'s':''} à revoir.`:'',{votre:vv.join(', '),bonne:bb.join(', ')})};
+ }
+ if(q.t==='order'){
+  let seq=[];const ol=document.getElementById('ol'),val=document.getElementById('val');
+  const maj=()=>{ol.innerHTML=seq.map(i=>`<li>${q.items[i]}</li>`).join('');val.disabled=seq.length!==q.items.length};
+  app.querySelectorAll('.O').forEach(b=>b.onclick=()=>{if(b.disabled)return;seq.push(+b.dataset.i);b.disabled=true;b.classList.add('sel');maj()});
+  document.getElementById('clr').onclick=()=>{seq=[];app.querySelectorAll('.O').forEach(b=>{b.disabled=false;b.classList.remove('sel')});maj()};
+  val.onclick=()=>{const good=seq.every((v,k)=>v===k);
+   ol.innerHTML=seq.map((v,k)=>`<li style="color:${v===k?'var(--ok)':'var(--ko)'}">${q.items[v]}</li>`).join('');
+   document.getElementById('clr').disabled=true;val.disabled=true;
+   fin(good,good?'':`Le bon ordre : ${q.items.join(' → ')}.`,{votre:seq.map(v=>q.items[v]).join(' → '),bonne:q.items.join(' → ')})};
+ }
+ if(q.t==='spot') app.querySelectorAll('.spot').forEach(el=>el.onclick=()=>{
+   if(app.querySelector('.spot.done'))return;
+   app.querySelectorAll('.spot').forEach(x=>{x.classList.add('done');if(+x.dataset.i===q.a)x.classList.add('good')});
+   const good=+el.dataset.i===q.a;if(!good)el.classList.add('bad');fin(good,'',{votre:el.textContent.trim(),bonne:app.querySelector(`.spot[data-i="${q.a}"]`).textContent.trim()})});
+}
+
+function fin(ok,extra,det){
+ const m=MANCHES[st.m], q=m.qs[st.i];
+ if(ok)st.score[st.m]++;else{st.rate.push(q.r);st.err.push({manche:m.nom,q:(q.aff?q.aff+' ':'')+q.q,votre:det?det.votre:'',bonne:det?det.bonne:''})}
+ st.done++;
+ const dernier = st.m===MANCHES.length-1 && st.i===m.qs.length-1;
+ document.getElementById('fb').innerHTML=`<div class="expl">${ok?'<b class="v">Bonne réponse !</b>':'<b class="x">Pas tout à fait.</b>'} ${extra?extra+' ':''}${q.e}</div>
+  <button class="btn" id="nx">${dernier?'Voir mes résultats':'Question suivante'}</button>`;
+ document.getElementById('nx').onclick=suivant;
+}
+
+function suivant(){st.i++;if(st.i>=MANCHES[st.m].qs.length){st.m++;st.i=0}if(st.m>=MANCHES.length)resultats();else question()}
+
+function niveau(p){return p>=0.8?['Acquis','acq']:p>=0.5?['En cours','enc']:['À revoir','rev']}
+
+function envoyer(tot){
+ if(!SHEET_URL)return;
+ const txt=h=>String(h).replace(/<br>/g,' | ').replace(/<[^>]+>/g,'');
+ const data={prenom:st.nom,groupe:GROUPE,quiz:QUIZ_NOM,score:tot,total:total,
+  manches:MANCHES.map((m,i)=>`${m.nom} : ${st.score[i]}/${m.qs.length}`).join(' ; '),
+  erreurs:st.err.map(x=>({manche:x.manche,question:txt(x.q),votre:txt(x.votre),bonne:txt(x.bonne)}))};
+ try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)})}catch(e){}
+}
+function resultats(){
+ const tot=st.score.reduce((a,b)=>a+b,0);
+ envoyer(tot);
+ const lignes=MANCHES.map((m,i)=>{const [l,c]=niveau(st.score[i]/m.qs.length);
+  return `<div class="res"><span>${m.nom} : <b>${st.score[i]}/${m.qs.length}</b></span><span class="lvl ${c}">${l}</span></div>`}).join('');
+ const rev=[...new Set(st.rate)];
+ app.innerHTML=`<div class="card"><h2>Résultats de ${esc(st.nom)}</h2><p class="score">${tot} / ${total}</p>${lignes}</div>
+  <div class="card"><h2>Ce que je dois revoir</h2>
+  ${rev.length?`<ul class="revoir">${rev.map(r=>`<li>${r}</li>`).join('')}</ul>`:'<p>Rien du tout : tout est acquis, félicitations !</p>'}
+</div>
+  ${st.err.length?`<div class="card"><h2>Le détail de mes erreurs</h2>${st.err.map((x,i)=>`<div class="errq"><div class="small">${x.manche}</div><p><b>${i+1}. ${x.q}</b></p><p class="ev">Ma réponse : ${x.votre}</p><p class="eb">Bonne réponse : ${x.bonne}</p></div>`).join('')}</div>`:''}
+  <div class="card"><button class="btn" id="re">Recommencer</button></div>`;
+ document.getElementById('re').onclick=()=>{reset(st.nom);prep();question()};
+ window.scrollTo(0,0);
+}
+accueil();
+</script>
+</body>
+</html>
