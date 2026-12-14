@@ -593,7 +593,7 @@ const RE = {
   polite:/(cordialement|salutations|bien a vous|sentiments|respectueusement|bonne (journee|fin de journee|soiree)|agreer)/,
   delay:/(48|quarante[- ]huit|2 jours|deux jours|ouvre)/,
   resp:/(responsable|directrice|direction|superieur)/,
-  promise:/(vous (serez|allez etre) (rembourse|dedommage|indemnise))|(nous (allons|pouvons|devons) vous (rembourser|dedommager|offrir|accorder|faire (un|une)))|(nous vous (rembourserons|offrons|offrirons|accordons|accorderons|ferons un))|(je vous (promets|garantis))|(vous (aurez|recevrez|obtiendrez|beneficierez d'?) ?(un |une |votre |le |la |d'un |d'une )?(avoir|remboursement|geste|bon|reduction|remise|dedommagement|compensation))|(un (geste|avoir|bon|remboursement)[a-z ]{0,15} vous (sera|seront))|(vous sera rembourse)|(sans faute)|(c'est (sur|certain|garanti))|(\d+ ?(€|euros))/,
+  promise:/((je|nous|on) vous (rembourse|rembourserai|rembourserons|rembourseras|dedommage|dedommagerai|offre|offrirai|accorde|accorderai|fais un|ferai un|envoie un avoir))|((je|nous|on) (va|vais|allons) vous (rembourser|dedommager|offrir|accorder|faire))|(vous (serez|allez etre) (rembourse|dedommage|indemnise))|(nous (allons|pouvons|devons) vous (rembourser|dedommager|offrir|accorder|faire (un|une)))|(nous vous (rembourserons|offrons|offrirons|accordons|accorderons|ferons un))|(je vous (promets|garantis))|(vous (aurez|recevrez|obtiendrez|beneficierez d'?) ?(un |une |votre |le |la |d'un |d'une )?(avoir|remboursement|geste|bon|reduction|remise|dedommagement|compensation))|(un (geste|avoir|bon|remboursement)[a-z ]{0,15} vous (sera|seront))|(vous sera rembourse)|(sans faute)|(c'est (sur|certain|garanti))|(\d+ ?(€|euros))/,
   fault:/(notre (faute|erreur)|erreur de notre part|nous sommes (en tort|fautifs|responsables)|c'est de notre faute|nous avons fait une erreur|nous nous sommes trompes|l'agence s'est trompee|c'est nous)/,
   blame:/(kevin|lambert|(mon|ma|notre) collegue|le conseiller (a|n'a)|chef d'equipe|malade|trans'?iles|faute (de|du|des) (l'hotel|hotel|transporteur|conseiller|equipe|livreur|meteo)|surreservation|c'est la faute|c'est l'hotel|sanction)/,
   justify:/(ce n'est pas (de )?ma faute|je n'y suis pour rien|comme (je vous l'ai|deja) (dit|indique|precise|ecrit)|je vous l'ai deja|je ne fais que|ce n'est pas moi|calmez[- ]vous|vous auriez du|il fallait|je ne suis pas responsable)/,
@@ -799,6 +799,65 @@ function chatAnswer(){
 }
 
 /* =========================================================
+   RÉPONSES DU CLIENT : réagissent au contenu du mail reçu
+   ========================================================= */
+const CV={
+1:{hello:"Bonjour,",sign:"Y. BRESTIN",promiseAsk:"dites-moi combien vous allez me rembourser et quand le virement sera fait",faultAsk:"le remboursement de la différence, et un vrai geste pour le préjudice",
+ push:[{good:["Mais 48 heures, c'est long ! J'aimerais savoir dès aujourd'hui ce que l'agence compte faire pour moi.","Je note que Mme CARNACHE va me rappeler. Mais si je n'ai pas de nouvelles rapidement, je laisse un avis sur Google."],
+        bad:["Je veux une réponse claire et mon remboursement, sinon avis négatif partout.","Je vous laisse jusqu'à ce soir. Après, je publie mon avis et je ne remets plus les pieds dans votre agence."]},
+       {good:["Dites-moi au moins une chose : c'est l'hôtel qui s'est trompé, ou c'est votre agence ? Et le remboursement, ce sera combien, à peu près ?","Une question encore : est-ce que vous saviez avant mon départ que l'hôtel avait changé ? J'ai le droit de savoir."],
+        bad:["C'est l'hôtel ou c'est vous ? Répondez-moi franchement, ou je publie mon avis ce soir.","Je veux un nom : qui est responsable de ce fiasco ? Et je veux un montant."]}],
+ fin:{good:["Bon. J'attends l'appel de Mme CARNACHE. J'espère quand même que l'agence fera un vrai geste.","Très bien, j'attends l'appel de votre responsable. Merci d'avoir pris le temps de me répondre."],bad:["Je ne suis toujours pas convaincu. J'appellerai directement votre responsable.","Visiblement on ne peut rien obtenir par mail. Je passerai à l'agence en personne."]}},
+2:{hello:"Bonjour,",sign:"Nadia COGNARD",promiseAsk:"je veux savoir quand exactement je vais la recevoir",faultAsk:"",
+ push:[{good:["Mais franchement, trois semaines et deux appels pour rien… Comment cela a-t-il pu arriver ?","Et si mon futur employeur appelle pour vérifier, qui va lui répondre ? Je ne veux pas que ça me porte préjudice."],
+        bad:["J'ai un entretien JEUDI. Je veux mon attestation aujourd'hui, pas dans 48 heures.","Sinon je viens la chercher moi-même et je laisserai un avis sur votre organisme."]},
+       {good:["L'employeur m'a aussi demandé le programme de la formation. Pouvez-vous me l'envoyer ? Et qui est responsable de cette erreur d'adresse ?","Encore une chose : qui a fait l'erreur d'adresse ? Je veux être sûre que ça ne recommencera pas."],
+        bad:["Qui est responsable de cette erreur ? Je veux un nom, et je veux savoir si cette personne sera sanctionnée.","Je n'ai toujours pas de réponse claire. Je veux parler au responsable aujourd'hui."]}],
+ fin:{good:["Merci pour votre réponse. Je vais pouvoir présenter l'attestation jeudi. J'espère que ça n'arrivera pas à d'autres.","C'est noté, merci. Bonne journée."],bad:["Je ne suis pas satisfaite de la façon dont mon dossier a été géré. J'en parlerai à M. GAPIN directement.","Je ferai part de mon expérience autour de moi, croyez-moi."]}},
+3:{hello:"Bonjour,",sign:"Laure MORLAIS",promiseAsk:"donnez-moi la date exacte de l'échange et le montant de l'avoir",faultAsk:"un avoir immédiat et l'échange avant lundi",
+ push:[{good:["Mais 48 heures, ce n'est pas possible pour moi : mes nouveaux collaborateurs arrivent lundi 21. Il me faut une date ferme dès aujourd'hui.","Je ne paierai pas une facture de 12 fauteuils pour 10 utilisables. J'attends une date d'échange rapidement."],
+        bad:["Je n'ai ni avoir ni date d'échange. Si je n'ai rien avant ce soir, je bloque le paiement de la facture.","J'ai d'autres fournisseurs qui livrent en 48 heures. Je commence à me poser des questions."]},
+       {good:["Mon directeur me demande si nous devons payer la facture complète en attendant l'échange. Que dois-je lui répondre ?","Et si c'est le transporteur qui a abîmé les fauteuils, ce n'est pas à lui de payer ? Qui est responsable, au juste ?"],
+        bad:["Sans réponse ferme aujourd'hui, je ne paie pas la facture et je fais un signalement contre votre transporteur.","Qui est responsable de ce désastre, vous ou votre transporteur ? Je veux une réponse nette."]}],
+ fin:{good:["C'est noté. J'attends le retour de M. BAYEUL pour la date. Je compte sur vous pour que ce soit fait avant le 21.","Très bien, j'attends l'appel. Merci pour votre suivi."],bad:["Je ne suis pas rassurée. Je vais appeler votre responsable commerciale directement.","Je transmets le dossier à ma direction, qui décidera de la suite avec vous."]}},
+4:{hello:"Madame, Monsieur,",sign:"H. DOLEAU",promiseAsk:"donnez-moi la date du passage et ce que vous proposez en compensation",faultAsk:"une remise sur le contrat",
+ push:[{good:["J'ai une réunion du conseil syndical jeudi soir et je dois leur dire quelque chose de concret : quand passerez-vous ?","Qu'est-ce qui me garantit que cela ne se reproduira pas une troisième fois ?"],
+        bad:["Deux fois en un trimestre, c'est inadmissible. Sans réponse précise aujourd'hui, je demande la résiliation du contrat au conseil syndical.","Je commence sérieusement à chercher un autre prestataire."]},
+       {good:["Un copropriétaire me dit avoir vu votre camion à la résidence voisine mardi matin. Vous étiez donc bien dans le quartier ? J'aimerais une explication.","Pourquoi personne ne nous a prévenus ? Il n'y a donc personne pour envoyer un simple message chez vous ?"],
+        bad:["On me dit que votre équipe travaillait à côté mardi. Vous vous moquez de nous ? J'attends une explication immédiate, et par écrit.","Qui est responsable de ce manque de sérieux ? Je veux un nom."]}],
+ fin:{good:["Entendu, j'attends l'appel de votre responsable avant jeudi. Je ferai part de votre réponse au conseil syndical.","Bien. J'attends l'appel. Merci pour votre réponse."],bad:["Je n'ai toujours aucune réponse concrète. Je vais écrire directement à votre direction.","Le conseil syndical sera informé de la façon dont vous traitez vos clients."]}}
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function clientReply(n,ev,obj,corps,pj){
+  const s=st.s, v=CV[st.id], t=norm(corps), raw=corps, R=[]; let pb=0;
+  const add=(txt,isPb=true)=>{R.push(txt); if(isPb) pb++;};
+  const caps=(raw.replace(/[A-Z]{2,}-\d+(-\d+)?/g,"").match(/\b[A-ZÉÈÀÊÎÔÛÇ]{4,}\b/g)||[]).filter(w=>!NAMES(s).has(w));
+  const words=corps.trim().split(/\s+/).length;
+  if(ev.prom) add(pick([`Très bien, je prends note de votre engagement : c'est écrit, je garde votre mail. Maintenant, ${v.promiseAsk}.`,`Parfait, c'est donc acté par écrit. Alors ${v.promiseAsk}. Je ne lâcherai pas.`,`Je vous prends au mot, et je garde ce mail précieusement. ${v.promiseAsk.charAt(0).toUpperCase()+v.promiseAsk.slice(1)}.`]));
+  if(!s.allowFault && RE.fault.test(t)) add(pick([`Au moins, vous reconnaissez que c'est de votre faute. Alors j'attends que vous assumiez : ${v.faultAsk}.`,`Vous admettez donc votre erreur. Dans ce cas, je veux ${v.faultAsk}, et vite.`]));
+  if(RE.blame.test(t)) add(pick(["Donc si je comprends bien, c'est la faute de quelqu'un d'autre ? Ce n'est pas mon problème : c'est avec vous que j'ai traité, c'est à vous de régler ça.","Je note ce que vous me dites. Vous vous renvoyez la balle entre vous, et moi j'attends toujours. Je m'en servirai si besoin."]));
+  if(RE.tutoie.test(t)) add(pick(["Je vous prie de me vouvoyer : nous ne nous connaissons pas.","Depuis quand tutoie-t-on ses clients chez vous ?"]));
+  if(RE.familier.test(t)) add(/souci/.test(t)?"« Pas de souci » ? Si, justement, il y a un souci. Un peu de sérieux, s'il vous plaît.":pick(["Votre façon de m'écrire n'est pas très professionnelle, pour une entreprise.","Je m'attendais à une réponse plus sérieuse que ça."]));
+  if(/!{2,}/.test(raw)||caps.length>=2) add(pick(["Inutile de crier dans vos mails, je sais lire.","Je n'apprécie pas du tout le ton de votre message."]));
+  if(RE.justify.test(t)) add(pick(["Je ne vous demande pas de vous justifier, je vous demande une solution.","Que ce soit votre faute ou non, ce n'est pas mon problème. Je veux une réponse."]));
+  if(RE.negatif.test(t)) add(pick(["Si vous ne pouvez rien faire, dites-moi qui le peut.","« Impossible » : c'est tout ce que vous avez à me proposer ?"]));
+  if(!obj) add(pick(["Votre mail n'avait même pas d'objet. Ça ne fait pas très sérieux.","Un mail sans objet, sans référence… Comment voulez-vous que je m'y retrouve ?"]));
+  if(words<25) add(pick(["Deux lignes pour me répondre ? Vous n'avez visiblement pas pris le temps de lire mon message.","C'est tout ? Je m'attendais à une vraie réponse."]));
+  if(!s.needDelay){
+    if(pj.includes(s.mustPJ)) R.unshift(n===1?"J'ai bien reçu l'attestation, merci. Enfin !":"J'ai bien l'attestation.");
+    else if(!st.attSent) add(pick(["Et toujours pas d'attestation jointe à votre mail !","Vous ne m'envoyez toujours pas l'attestation. Elle est signée, oui ou non ?"]));
+  } else if(n===1 && pb===0 && !(RE.delay.test(t)&&(s.respNom.test(t)||RE.resp.test(t)))) add(pick(["Vous ne me dites ni qui s'occupe de mon dossier, ni quand on me recontacte.","Concrètement, qui va traiter mon dossier, et quand ?"]));
+  const good = pb===0;
+  if(good && n<3 && !(!s.needDelay&&pj.includes(s.mustPJ))) R.unshift(pick(["Merci pour votre réponse rapide.","Merci de m'avoir répondu.","Merci, au moins quelqu'un me répond correctement."]));
+  const sel=R.slice(0,3);
+  let push;
+  if(n<3) push=ev.prom?"":pick(v.push[n-1][good?"good":"bad"]);
+  else { const ok=good && !st.ev[0].prom && !st.ev[1].prom && st.ev[1].ratio>=0.6; st.finalKind=ok?"good":"bad"; push=pick(v.fin[ok?"good":"bad"]); }
+  if(n===1) st.relanceKind=ev.prom?"promise":good?"good":"bad";
+  return (good?v.hello+"\n\n":(st.id===4?"Madame, Monsieur,\n\n":""))+[...sel,push].filter(Boolean).join("\n\n")+"\n\n"+v.sign;
+}
+
+/* =========================================================
    ÉVALUATIONS
    ========================================================= */
 function subjOk(obj,s){
@@ -952,16 +1011,7 @@ function bind(){
     st.r[n-1]={obj,corps,pj:pjL}; st.ev[n-1]=ev;
     st.typing=true; render();
     setTimeout(()=>{
-      let txt;
-      if(n===1){
-        let k = ev.prom?"promise": ev.ratio>=0.8?"good": ev.ratio>=0.55?"medium":"bad";
-        if(!s.needDelay) k = st.attSent ? (ev.ratio>=0.7?"good":"medium") : (ev.prom?"promise":"bad");
-        st.relanceKind=k; txt=s.relance[k];
-      } else if(n===2){
-        txt=s.relance2[ev.ratio>=0.75&&!ev.prom?"good":"bad"];
-      } else {
-        const r=(st.ev[1].ratio+ev.ratio)/2, k=r>=0.75&&!ev.prom&&!st.ev[1].prom?"good":"bad"; st.finalKind=k; txt=s.final[k];
-      }
+      const txt=clientReply(n,ev,obj,corps,pj);
       st.thread.push({type:"in",from:s.client.nom+" <"+s.client.mail+">",date:"Lundi 14/12/2026 · "+TIMES[n-1][1],obj:"RE: "+(obj||s.mail1.objet),body:txt});
       st.typing=false; st.step=n; if(st.tab!=="inbox") st.unread=1; render();
       toast(n<3?"📩 Nouveau mail de "+s.client.court:"📩 Dernier mail de "+s.client.court+" : passez au compte rendu");
