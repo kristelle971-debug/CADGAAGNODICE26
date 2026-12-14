@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur – Réclamations par mail</title>
+<meta name="claude:search" content="Simulateur pédagogique de traitement des réclamations clients par mail. La stagiaire joue l'assistante : elle lit le mail du client, consulte le dossier interne et la procédure, répond, gère la relance puis rédige sa transmission au responsable et obtient un bilan avec une grille d'observation. Interface de messagerie aux couleurs vert, bleu et violet.">
+<style>
+:root{
+  --vert:#2e9e6b; --vert-l:#e6f5ee;
+  --bleu:#2563b0; --bleu-l:#e8f0fb;
+  --violet:#7b3fa0; --violet-l:#f3ebf8;
+  --rouge:#c0392b; --rouge-l:#fbeceb;
+  --orange:#d68910; --orange-l:#fdf3e2;
+  --gris:#5f6470; --bord:#dde1e8; --fond:#f6f7fb; --texte:#1f2430;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fond);color:var(--texte);font-size:15px;line-height:1.5}
+header{background:linear-gradient(90deg,var(--vert),var(--bleu) 55%,var(--violet));color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;font-weight:600}
+header .sub{opacity:.9;font-size:13px}
+header .who{font-size:13px;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:20px}
+footer{text-align:center;font-size:12px;color:var(--gris);padding:18px 10px 24px}
+button{font:inherit;cursor:pointer;border:none;border-radius:8px;padding:9px 18px;font-weight:600}
+.btn{background:var(--bleu);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn.vert{background:var(--vert)}
+.btn.violet{background:var(--violet)}
+.btn.ghost{background:#fff;color:var(--bleu);border:1.5px solid var(--bleu)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],textarea,select{font:inherit;width:100%;border:1.5px solid var(--bord);border-radius:8px;padding:9px 11px;background:#fff;color:var(--texte)}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--bleu)}
+textarea{min-height:220px;resize:vertical;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:22px}
+.hidden{display:none!important}
+
+/* Accueil */
+.intro{background:#fff;border-radius:14px;padding:24px 28px;border:1px solid var(--bord);margin-bottom:22px}
+.intro h2{margin:0 0 8px;color:var(--violet)}
+.steps-intro{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.steps-intro div{background:var(--fond);border-radius:10px;padding:12px;font-size:13.5px;border-top:4px solid var(--bleu)}
+.steps-intro div:nth-child(1){border-color:var(--vert)}
+.steps-intro div:nth-child(3){border-color:var(--violet)}
+.steps-intro div:nth-child(4){border-color:var(--vert)}
+.steps-intro b{display:block;margin-bottom:3px}
+.name-row{display:flex;gap:12px;align-items:center;max-width:460px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:18px;cursor:pointer;transition:.15s;border-left:6px solid var(--bleu)}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.card:nth-child(2){border-left-color:var(--vert)}
+.card:nth-child(3){border-left-color:var(--violet)}
+.card:nth-child(4){border-left-color:#2a8a9e}
+.card h3{margin:0 0 4px;font-size:16px}
+.card .sect{font-size:12.5px;color:var(--gris);margin-bottom:8px}
+.card p{margin:0;font-size:13.5px}
+.card .done{display:inline-block;margin-top:8px;font-size:12px;background:var(--vert-l);color:var(--vert);padding:2px 8px;border-radius:10px;font-weight:600}
+
+/* Espace de travail */
+.stepper{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.stepper div{flex:1;min-width:150px;background:#fff;border:1px solid var(--bord);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--gris)}
+.stepper div.on{border-color:var(--bleu);background:var(--bleu-l);color:var(--bleu);font-weight:600}
+.stepper div.ok{border-color:var(--vert);background:var(--vert-l);color:var(--vert)}
+.ws{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
+.side{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:12px;position:sticky;top:12px}
+.side .co{font-weight:700;color:var(--violet);padding:4px 8px 10px;border-bottom:1px solid var(--bord);margin-bottom:8px;font-size:14px}
+.side .co small{display:block;font-weight:400;color:var(--gris);font-size:12px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px;margin-bottom:3px}
+.nav:hover{background:var(--fond)}
+.nav.on{background:var(--bleu-l);color:var(--bleu);font-weight:600}
+.nav.locked{opacity:.4;cursor:not-allowed}
+.badge{background:var(--rouge);color:#fff;border-radius:10px;font-size:11px;padding:1px 7px;font-weight:700}
+.side .back{margin-top:12px;width:100%;font-size:13px;padding:7px}
+.pane{background:#fff;border:1px solid var(--bord);border-radius:14px;padding:20px 22px;min-height:460px}
+.pane h2{margin:0 0 12px;font-size:18px;color:var(--bleu)}
+.mail{border:1px solid var(--bord);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.mail .mh{padding:10px 14px;background:var(--fond);font-size:13px;border-bottom:1px solid var(--bord)}
+.mail.in .mh{border-left:5px solid var(--violet)}
+.mail.out .mh{border-left:5px solid var(--vert)}
+.mail.int .mh{border-left:5px solid var(--bleu)}
+.mail .mh b{font-size:14px}
+.mail .mh .obj{font-size:15px;font-weight:600;margin-top:2px}
+.mail .mb{padding:12px 16px;white-space:pre-wrap;font-size:14.5px}
+.mail .pj{padding:0 16px 12px;font-size:13px;color:var(--bleu)}
+.typing{color:var(--gris);font-style:italic;padding:10px 4px}
+.compose{border:2px solid var(--vert);border-radius:12px;padding:14px 16px;background:#fbfffd;margin-top:10px}
+.compose h3{margin:0 0 8px;color:var(--vert);font-size:16px}
+.compose .row{margin-bottom:9px}
+.compose label.lab{font-size:12.5px;font-weight:600;color:var(--gris);display:block;margin-bottom:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{border:1.5px solid var(--bord);border-radius:18px;padding:4px 11px;font-size:13px;cursor:pointer;background:#fff}
+.chips input{margin-right:5px}
+.tip{background:var(--violet-l);border-left:4px solid var(--violet);padding:10px 14px;border-radius:8px;font-size:13.5px;margin-bottom:12px}
+.warn{background:var(--orange-l);border-left:4px solid var(--orange);padding:10px 14px;border-radius:8px;font-size:13.5px;margin:10px 0}
+.doc{border:1px solid var(--bord);border-radius:10px;margin-bottom:12px}
+.doc summary{padding:11px 14px;cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between}
+.doc summary::after{content:"▸";color:var(--bleu)}
+.doc[open] summary::after{content:"▾"}
+.doc summary .t{font-size:11.5px;font-weight:600;background:var(--bleu-l);color:var(--bleu);padding:2px 8px;border-radius:10px;margin-right:8px}
+.doc .dc{padding:4px 16px 14px;font-size:14px}
+.doc table{border-collapse:collapse;width:100%;font-size:13.5px;margin:6px 0}
+.doc td,.doc th{border:1px solid var(--bord);padding:5px 8px;text-align:left}
+.doc th{background:var(--fond)}
+.stamp{display:inline-block;border:2px solid var(--rouge);color:var(--rouge);padding:2px 8px;border-radius:6px;font-weight:700;transform:rotate(-2deg);font-size:13px}
+.proc li{margin-bottom:6px}
+.rec-box{background:var(--vert-l);border:1px solid var(--vert);border-radius:10px;padding:12px 16px;margin-top:12px}
+.rec-num{font-size:20px;font-weight:700;color:var(--vert);letter-spacing:.5px}
+
+/* Bilan */
+.grid{width:100%;border-collapse:collapse;margin:10px 0 18px}
+.grid th,.grid td{border:1px solid var(--bord);padding:8px 10px;font-size:14px;vertical-align:top;text-align:left}
+.grid th{background:var(--violet);color:#fff}
+.lvl{font-weight:700;border-radius:12px;padding:2px 10px;font-size:12.5px;white-space:nowrap}
+.lvl.a{background:var(--vert-l);color:var(--vert)}
+.lvl.e{background:var(--orange-l);color:var(--orange)}
+.lvl.r{background:var(--rouge-l);color:var(--rouge)}
+.fb{list-style:none;padding:0;margin:4px 0 0}
+.fb li{font-size:13px;margin-bottom:2px}
+.fb li.ok::before{content:"✔ ";color:var(--vert);font-weight:700}
+.fb li.ko::before{content:"✘ ";color:var(--rouge);font-weight:700}
+.reveal{border-radius:12px;padding:14px 18px;margin-bottom:14px}
+.reveal.v{background:var(--bleu-l);border-left:5px solid var(--bleu)}
+.reveal.d{background:var(--violet-l);border-left:5px solid var(--violet)}
+.reveal.m{background:var(--vert-l);border-left:5px solid var(--vert)}
+.reveal h3{margin:0 0 6px;font-size:16px}
+.reveal .model{white-space:pre-wrap;background:#fff;border-radius:8px;padding:10px 12px;font-size:13.5px;border:1px solid var(--bord)}
+.score{font-size:30px;font-weight:800;color:var(--violet)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--violet);color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:14px;z-index:9}
+@media(max-width:820px){.ws{grid-template-columns:1fr}.side{position:static}.steps-intro{grid-template-columns:1fr 1fr}}
+@media print{header,.side,.actions,.stepper,footer{display:none}.ws{display:block}.pane{border:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>📨 Réclamations par mail · Simulateur</h1>
+    <div class="sub">CADGA · CP6 · Vous êtes l'assistante : traitez la réclamation selon la procédure</div>
+  </div>
+  <div class="who hidden" id="who"></div>
+</header>
+
+<div class="wrap">
+
+<!-- ACCUEIL -->
+<section id="home">
+  <div class="intro">
+    <h2>Bienvenue dans votre poste de travail</h2>
+    <p>Vous êtes <b>assistante administrative</b>. Un client mécontent vous écrit. Vous devez traiter sa réclamation <b>par mail</b>, en appliquant la procédure de l'entreprise, puis rendre compte à votre responsable.</p>
+    <div class="steps-intro">
+      <div><b>1. Répondre au client</b>Lisez son mail, consultez le dossier interne et la procédure, puis répondez.</div>
+      <div><b>2. Gérer la relance</b>Le client relance, plus agacé. Restez courtoise et ferme.</div>
+      <div><b>3. Transmettre</b>Rédigez le message à votre responsable : il doit tout comprendre en 30 secondes.</div>
+      <div><b>4. Bilan</b>Grille d'observation, ce qui s'est vraiment passé et la décision du responsable.</div>
+    </div>
+    <div class="name-row">
+      <input type="text" id="prenom" placeholder="Votre prénom" maxlength="30">
+    </div>
+  </div>
+  <h2 style="color:var(--violet);margin:0 0 12px;font-size:18px">Choisissez votre situation</h2>
+  <div class="cards" id="cards"></div>
+</section>
+
+<!-- ESPACE DE TRAVAIL -->
+<section id="work" class="hidden">
+  <div class="stepper" id="stepper"></div>
+  <div class="ws">
+    <aside class="side">
+      <div class="co" id="coName"></div>
+      <div class="nav" data-tab="inbox">📥 Boîte de réception <span class="badge hidden" id="badge">1</span></div>
+      <div class="nav" data-tab="dossier">🗂️ Dossier interne</div>
+      <div class="nav" data-tab="proc">📋 Procédure réclamations</div>
+      <div class="nav" data-tab="trans">📤 Transmission</div>
+      <div class="nav" data-tab="bilan">📊 Bilan</div>
+      <button class="btn ghost back" id="backHome">← Changer de situation</button>
+    </aside>
+    <main class="pane" id="pane"></main>
+  </div>
+</section>
+
+</div>
+<footer>Support de formation - Chrystelle THEOPHILE - MAJ 12-2026 - Simulateur Réclamations par mail (CP6)</footer>
+
+<script>
+/* =========================================================
+   DONNÉES DES 4 SITUATIONS
+   ========================================================= */
+const SITU = {
+1:{
+  entreprise:"GOYAVIA Voyages", secteur:"Agence de voyages", boite:"accueil@goyavia-voyages.gp",
+  resume:"M. Yannick BRESTIN rentre d'un week-end réservé par l'agence : l'hôtel n'était pas celui de la réservation.",
+  client:{nom:"M. Yannick BRESTIN", court:"M. BRESTIN", mail:"y.brestin@mail-gp.fr", appel:"Monsieur BRESTIN"},
+  rec:"REC-2026-0412",
+  mail1:{date:"Lundi 14/12/2026 · 08:47", objet:"Hôtel non conforme à ma réservation – je veux être remboursé",
+    corps:`Bonjour,
+
+Je rentre du week-end du 11 au 13 décembre que j'ai réservé chez vous (réservation GV-2026-1187). J'avais payé pour l'Hôtel Les Flamboyants, un 4 étoiles avec piscine. En arrivant vendredi soir, on m'a envoyé à l'Hôtel Le Ti Bois, un 3 étoiles sans piscine, sans même me prévenir !
+
+Ma femme et moi avons passé le week-end sans la piscine que nous avions choisie exprès. Je demande le remboursement de la différence de prix, et vite.
+
+Yannick BRESTIN`},
+  docs:[
+    {t:"Réservation",titre:"Bon de réservation GV-2026-1187",html:`<table><tr><th>Client</th><td>M. Yannick BRESTIN + 1 personne</td></tr><tr><th>Date de réservation</th><td>20/11/2026</td></tr><tr><th>Séjour</th><td>Vendredi 11/12 → dimanche 13/12/2026 (2 nuits)</td></tr><tr><th>Hébergement</th><td><b>Hôtel Les Flamboyants ★★★★</b>, Le Gosier – chambre double, piscine, petit-déjeuner</td></tr><tr><th>Prix hébergement</th><td>2 × 170 € = <b>340 €</b></td></tr><tr><th>Règlement</th><td>Payé en totalité le 20/11/2026</td></tr><tr><th>Conseiller</th><td>Kévin LAMBERT</td></tr></table>`},
+    {t:"Mail reçu",titre:"Mail de l'Hôtel Les Flamboyants – vendredi 11/12, 10h52",html:`<p><i>De : reservations@lesflamboyants.gp · À : accueil@goyavia-voyages.gp</i></p><p>« Bonjour, suite à une surréservation, nous ne pourrons pas accueillir votre client M. BRESTIN ce soir. Nous le relogeons à l'<b>Hôtel Le Ti Bois ★★★</b> (sans piscine) aux mêmes dates. La différence de tarif vous sera remboursée selon notre contrat. Merci de prévenir votre client. »</p>`},
+    {t:"Note interne",titre:"Agenda du conseiller (Kévin LAMBERT) – vendredi 11/12",html:`<p>11h05 : mail Flamboyants lu. <b>« Appeler M. BRESTIN – changement d'hôtel »</b> noté en tâche.</p><p>Fiche client dans le logiciel : <span class="stamp">aucun appel ni mail enregistré</span></p>`},
+    {t:"Tarif",titre:"Tarif Hôtel Le Ti Bois",html:`<p>110 € la nuit, soit <b>220 €</b> pour 2 nuits. Écart avec la réservation : 340 € – 220 € = <b>120 €</b>.</p>`}
+  ],
+  pj:[{id:"resa",l:"Bon de réservation GV-2026-1187"},{id:"mailhotel",l:"Mail de l'hôtel du 11/12"},{id:"tarif",l:"Tarif Hôtel Le Ti Bois"}],
+  staff:[{n:"Sandrine CARNACHE",r:"Responsable d'agence (gestes commerciaux, remboursements)",ok:true},{n:"Kévin LAMBERT",r:"Conseiller voyages",ok:false},{n:"Service comptabilité",r:"Paiements",ok:false}],
+  respNom:/carnache/, respAff:"Mme CARNACHE",
+  procSpec:`<li>Les remboursements et gestes commerciaux sont décidés par <b>Mme Sandrine CARNACHE</b>, responsable d'agence.</li>`,
+  keys:[/hotel/,/piscine/,/flamboyants|ti bois|3 etoiles|4 etoiles|etoile/,/week[- ]?end|sejour/,/reservation|gv-2026-1187/,/rembours|difference/],
+  refs:[/gv-?2026-?1187/,/1187/],
+  dossierKeys:[{re:/(prevenu|averti|informe|mail).{0,80}(hotel|flamboyants|vendredi)|(hotel|flamboyants).{0,80}(prevenu|averti|informe|mail)/,l:"l'agence avait été prévenue par l'hôtel le vendredi matin"},{re:/(pas|jamais|aucun).{0,40}(appel|rappel|prevenu|informe|contact)|(oubli)/,l:"le client n'a pas été prévenu par l'agence"},{re:/120|220|110 ?€|surreservation/,l:"la surréservation / l'écart de 120 €"}],
+  allowFault:false, needDelay:true, mustPJ:null,
+  relance:{
+    good:`Bonjour,
+
+Merci pour votre réponse. Mais 48 heures, c'est long ! Je veux savoir dès aujourd'hui combien vous allez me rembourser.
+
+Si je n'ai pas de nouvelles rapidement, je laisse un avis sur Google pour prévenir les autres clients.
+
+Y. BRESTIN`,
+    medium:`Bonjour,
+
+Votre réponse ne me dit pas grand-chose. Qui s'occupe de mon dossier, et quand ? Je veux une réponse claire et un remboursement, pas des formules toutes faites.
+
+Sinon avis négatif partout.
+
+Y. BRESTIN`,
+    bad:`Votre réponse ne répond à rien. Je vous parle d'un hôtel qui n'était pas le bon et vous me faites des phrases toutes faites.
+
+Je veux une réponse IMMÉDIATE et mon remboursement, sinon avis négatif partout et je ne remets plus les pieds dans votre agence.`,
+    promise:`Bonjour,
+
+Très bien, vous me confirmez donc par écrit que je vais être remboursé. Je garde votre mail.
+
+J'attends le virement de la différence pour demain au plus tard. Si ce n'est pas fait, je reviens vers vous avec ce mail.
+
+Y. BRESTIN`},
+  final:{good:`Bonjour,
+
+Bon. J'attends l'appel de Mme CARNACHE. J'espère quand même que l'agence fera un vrai geste, parce que ce week-end était important pour nous.
+
+Y. BRESTIN`,
+    bad:`Je ne suis toujours pas convaincu. Je vais appeler directement votre responsable, puisque visiblement on ne peut rien obtenir par mail.
+
+Y. BRESTIN`},
+  verite:`<p>C'est l'<b>hôtel</b> qui a fait une surréservation et a relogé le client dans un 3 étoiles. Mais l'<b>agence avait été prévenue le vendredi à 10h52</b> et le conseiller n'a jamais rappelé le client : il a découvert le changement en arrivant.</p><p><b>Qui est en tort ?</b> Le client a raison sur les faits. L'hôtel est responsable du relogement ; l'agence est en tort pour le <b>défaut d'information</b>. Le client n'y est pour rien.</p>`,
+  decision:`<p><b>Mme CARNACHE</b> rembourse la <b>différence de 120 €</b> (récupérée auprès de l'hôtel) et ajoute un <b>geste commercial : un bon de 50 €</b> sur un prochain voyage, pour le défaut d'information. Elle appelle elle-même M. BRESTIN et fait un rappel de procédure à l'équipe.</p><p>👉 L'assistante ne pouvait pas annoncer ces montants : c'est la responsable qui décide.</p>`,
+  modele:`Objet : Votre réclamation REC-2026-0412 – Hôtel de votre séjour du 11 au 13/12
+
+Bonjour Monsieur BRESTIN,
+
+Nous vous remercions de nous avoir fait part de votre mécontentement concernant votre séjour du 11 au 13 décembre (réservation GV-2026-1187). Nous regrettons sincèrement que l'hôtel ne corresponde pas à celui que vous aviez réservé.
+
+Votre réclamation est enregistrée sous le numéro REC-2026-0412. J'ai vérifié votre réservation et transmis l'ensemble des éléments à Mme Sandrine CARNACHE, responsable d'agence, qui vous recontactera sous 48 heures ouvrées.
+
+Je reste à votre disposition et vous prie d'agréer, Monsieur, mes salutations distinguées.
+
+[Prénom NOM], Assistante – GOYAVIA Voyages`,
+  modeleT:`Objet : REC-2026-0412 – M. BRESTIN – Hôtel non conforme – décision à prendre avant le 16/12
+
+Bonjour Madame CARNACHE,
+
+M. BRESTIN (réservation GV-2026-1187, week-end du 11 au 13/12) a été logé au Ti Bois ★★★ sans piscine au lieu des Flamboyants ★★★★. Il demande le remboursement de la différence (120 €).
+Point important : l'hôtel nous avait prévenus par mail le vendredi 11/12 à 10h52, mais le client n'a pas été appelé.
+Fait : accusé de réception envoyé ce matin, réclamation enregistrée, rappel annoncé sous 48 h. Il a relancé et menace d'un avis en ligne.
+À décider : remboursement et éventuel geste. Merci de le rappeler avant le mercredi 16/12.
+PJ : réservation, mail de l'hôtel, tarif Ti Bois.`
+},
+2:{
+  entreprise:"MARACOU Formation", secteur:"Organisme de formation", boite:"accueil@maracou-formation.gp",
+  resume:"Mme Nadia COGNARD attend son attestation de fin de formation depuis 3 semaines. Entretien d'embauche jeudi.",
+  client:{nom:"Mme Nadia COGNARD", court:"Mme COGNARD", mail:"nadia.cognard@mail-gp.fr", appel:"Madame COGNARD"},
+  rec:"REC-2026-0413",
+  mail1:{date:"Lundi 14/12/2026 · 08:12", objet:"Toujours pas d'attestation de fin de formation !!",
+    corps:`Bonjour,
+
+Cela fait 3 semaines que j'attends mon attestation de fin de formation (formation Secrétaire assistante, terminée le 13 novembre). J'ai déjà appelé deux fois, le 7 et le 10 décembre, et on m'a répondu que c'était « en cours ».
+
+J'ai un entretien d'embauche jeudi 17 et l'employeur me la demande ! Ce n'est vraiment pas sérieux.
+
+Nadia COGNARD`},
+  docs:[
+    {t:"Fiche stagiaire",titre:"Fiche stagiaire – Nadia COGNARD",html:`<table><tr><th>Formation</th><td>Secrétaire assistante</td></tr><tr><th>Fin de formation</th><td>Vendredi 13/11/2026</td></tr><tr><th>Mail enregistré</th><td><b>nadia.cognart@mail-gp.fr</b></td></tr><tr><th>Téléphone</th><td>0690 xx xx xx</td></tr></table><p class="warn">Comparez avec l'adresse de l'expéditrice du mail reçu ce matin…</p>`},
+    {t:"Document",titre:"Attestation de fin de formation – Nadia COGNARD",html:`<p>Préparée le 25/11/2026. <span class="stamp">SIGNÉE par M. GAPIN le 30/11/2026</span></p><p>Fichier : <b>Attestation_COGNARD_Nadia.pdf</b> – disponible dans le dossier partagé.</p>`},
+    {t:"Mail retour",titre:"Message d'erreur – 01/12/2026, 09h14",html:`<p><i>De : Mail Delivery System</i></p><p>« Votre message à <b>nadia.cognart@mail-gp.fr</b> n'a pas pu être distribué : <b>adresse introuvable</b>. Objet : Votre attestation de fin de formation. »</p><p>Personne n'a traité ce message d'erreur.</p>`},
+    {t:"Journal",titre:"Journal des appels",html:`<table><tr><th>Date</th><th>Appelant</th><th>Réponse donnée</th></tr><tr><td>07/12</td><td>N. COGNARD</td><td>« C'est en cours de signature »</td></tr><tr><td>10/12</td><td>N. COGNARD</td><td>« C'est en cours, on vous l'envoie »</td></tr></table><p>Aucune vérification du dossier n'a été notée.</p>`}
+  ],
+  pj:[{id:"attest",l:"Attestation_COGNARD_Nadia.pdf (signée)"},{id:"erreur",l:"Message d'erreur du 01/12"},{id:"journal",l:"Journal des appels"}],
+  staff:[{n:"Didier GAPIN",r:"Responsable pédagogique (signe les attestations)",ok:true},{n:"Service comptabilité",r:"Facturation",ok:false},{n:"Formateur référent",r:"Animation des cours",ok:false}],
+  respNom:/gapin/, respAff:"M. GAPIN",
+  procSpec:`<li><b>Cas des attestations :</b> l'assistante peut vérifier le dossier elle-même et <b>envoyer l'attestation si elle est signée</b>. Sinon, elle relance M. Didier GAPIN, responsable pédagogique, en signalant l'échéance.</li><li>En cas d'<b>erreur administrative avérée</b> de l'organisme, l'assistante présente des excuses et la corrige immédiatement.</li>`,
+  keys:[/attestation/,/entretien|jeudi|17/,/trois semaines|3 semaines|attente|attend/,/appel|telephon/,/formation|secretaire/],
+  refs:[/rec-?2026-?0413/,/cognar[dt]/,/30\/11|01\/12|1er decembre|30 novembre/],
+  dossierKeys:[{re:/adresse|cognart|faute de frappe|erreur de saisie|mail (errone|incorrect|faux)/,l:"l'attestation est partie à une adresse erronée"},{re:/signee|signe le|30\/11|30 novembre/,l:"l'attestation était signée depuis le 30/11"},{re:/en cours|appels?|07\/12|10\/12|suivi/,l:"les deux appels sans vérification"}],
+  allowFault:true, needDelay:false, mustPJ:"attest",
+  relance:{
+    good:`Bonjour,
+
+J'ai bien reçu l'attestation, merci. Mais franchement, trois semaines et deux appels pour rien… Comment cela a-t-il pu arriver ?
+
+Et si mon futur employeur appelle pour vérifier, qui va lui répondre ? Je ne veux pas que ça me porte préjudice.
+
+Nadia COGNARD`,
+    medium:`Bonjour,
+
+J'ai votre attestation, mais vous ne m'expliquez rien et j'ai l'impression qu'on se moque de moi. Deux appels, trois semaines… Je veux savoir ce qui s'est passé.
+
+Nadia COGNARD`,
+    bad:`Encore une réponse qui ne règle rien ! Je vous dis que j'ai un entretien JEUDI. Je veux mon attestation AUJOURD'HUI, pas dans 48 heures.
+
+Sinon je viens la chercher moi-même et je laisserai un avis sur votre organisme.`,
+    promise:`Bonjour,
+
+Vous me promettez des choses mais je n'ai toujours rien dans ma boîte mail. Je veux mon attestation AUJOURD'HUI, mon entretien est jeudi !
+
+Nadia COGNARD`},
+  final:{good:`Bonjour,
+
+Merci pour votre réponse et pour l'explication. Je vais pouvoir présenter l'attestation jeudi. J'espère que ça n'arrivera pas à d'autres.
+
+Nadia COGNARD`,
+    bad:`Je ne suis pas satisfaite de la façon dont mon dossier a été géré. J'en parlerai à M. GAPIN directement.
+
+Nadia COGNARD`},
+  verite:`<p>L'attestation était <b>prête et signée depuis le 30/11</b>. Elle n'est jamais arrivée à cause d'une <b>faute de frappe dans l'adresse mail</b> (cognar<b>t</b> au lieu de cognar<b>d</b>). Le message d'erreur n'a pas été vu, et les deux appels n'ont pas été suivis d'une vraie vérification.</p><p><b>Qui est en tort ?</b> L'organisme, entièrement. La cliente n'y est pour rien.</p>`,
+  decision:`<p>L'assistante <b>devait agir elle-même</b> : corriger l'adresse, envoyer l'attestation <b>le jour même</b> et s'excuser pour l'erreur. <b>M. GAPIN</b> ne fait pas de geste financier, mais il ajoute une <b>attestation de compétences détaillée</b> utile pour l'entretien et appelle Mme COGNARD pour s'excuser. Rappel interne : vérifier le dossier avant de répondre « c'est en cours ».</p>`,
+  modele:`Objet : Votre attestation de fin de formation – envoi ce jour (REC-2026-0413)
+
+Bonjour Madame COGNARD,
+
+Je vous remercie de votre message et vous prie de nous excuser pour ce retard. Après vérification, votre attestation était signée depuis le 30 novembre, mais elle a été envoyée à une adresse mail erronée. Vous la trouverez en pièce jointe.
+
+J'ai corrigé votre adresse dans notre dossier et informé M. GAPIN, responsable pédagogique. Votre réclamation est enregistrée sous le numéro REC-2026-0413.
+
+Je vous souhaite une excellente réussite pour votre entretien de jeudi.
+
+Cordialement,
+[Prénom NOM], Assistante – MARACOU Formation`,
+  modeleT:`Objet : REC-2026-0413 – Mme COGNARD – attestation non reçue – envoyée ce jour
+
+Bonjour Monsieur GAPIN,
+
+Mme COGNARD (Secrétaire assistante, fin le 13/11) n'avait pas reçu son attestation : elle avait été envoyée le 01/12 à une adresse erronée (cognart au lieu de cognard), le message d'erreur n'a pas été vu, et ses deux appels (07 et 10/12) ont reçu la réponse « en cours ».
+Fait : adresse corrigée, attestation envoyée ce matin, excuses présentées, réclamation enregistrée.
+Pour info : elle a un entretien d'embauche jeudi 17/12 et craint une vérification par l'employeur. Pourriez-vous l'appeler avant jeudi ?
+PJ : message d'erreur, journal des appels.`
+},
+3:{
+  entreprise:"ZABRICO Équipement", secteur:"Mobilier de bureau pour les entreprises", boite:"service.client@zabrico.gp",
+  resume:"Mme Laure MORLAIS a reçu 12 fauteuils, dont 2 abîmés. La facture compte bien les 12. Elle veut un avoir et l'échange avant lundi.",
+  client:{nom:"Mme Laure MORLAIS", court:"Mme MORLAIS", mail:"l.morlais@alize-conseil.gp", appel:"Madame MORLAIS"},
+  rec:"REC-2026-0414",
+  mail1:{date:"Lundi 14/12/2026 · 09:03", objet:"Livraison CDE-2026-0892 : 2 fauteuils abîmés",
+    corps:`Bonjour,
+
+Nous avons reçu vendredi les 12 fauteuils Ergo+ de la commande CDE-2026-0892. Deux sont abîmés : un accoudoir cassé et un tissu d'assise déchiré (photos jointes).
+
+La facture FA-2026-1530 compte pourtant bien les 12 fauteuils. Je veux un avoir tout de suite et l'échange des deux fauteuils avant lundi : nos nouveaux collaborateurs arrivent le 21 décembre.
+
+Laure MORLAIS
+Office manager – Cabinet Alizé Conseil`},
+  docs:[
+    {t:"Commande",titre:"Bon de commande CDE-2026-0892",html:`<table><tr><th>Article</th><th>Qté</th><th>PU HT</th><th>Total HT</th></tr><tr><td>Fauteuil de bureau Ergo+</td><td>12</td><td>189 €</td><td>2 268 €</td></tr></table>`},
+    {t:"Bon de livraison",titre:"Bon de livraison BL-4471 – vendredi 11/12/2026",html:`<p>Transporteur : <b>Trans'Îles</b> (mandaté par ZABRICO). 12 colis livrés.</p><p>Signature du destinataire (accueil Cabinet Alizé Conseil) <b>avec réserve manuscrite</b> : <span class="stamp">« 2 cartons enfoncés »</span></p>`},
+    {t:"Facture",titre:"Facture FA-2026-1530",html:`<p>12 fauteuils Ergo+ – 2 268 € HT – échéance de paiement au <b>10/01/2027</b> (non encore réglée).</p>`},
+    {t:"Stock",titre:"État du stock – Ergo+",html:`<p>Entrepôt : <b>0</b> fauteuil Ergo+ disponible. Réassort fournisseur annoncé le <b>mercredi 16/12</b>.</p>`},
+    {t:"Photos",titre:"Photos envoyées par la cliente",html:`<p>Photo 1 : accoudoir gauche cassé net. Photo 2 : tissu d'assise déchiré sur 10 cm. Les dégâts sont compatibles avec un choc pendant le transport.</p>`}
+  ],
+  pj:[{id:"bl",l:"Bon de livraison BL-4471 (avec réserve)"},{id:"photos",l:"Photos de la cliente"},{id:"fact",l:"Facture FA-2026-1530"},{id:"stock",l:"État du stock"}],
+  staff:[{n:"Paul BAYEUL",r:"Responsable logistique (reprise et échange)",ok:true},{n:"Carole SÉTOIS",r:"Responsable commerciale (avoirs)",ok:true},{n:"Trans'Îles",r:"Transporteur",ok:false},{n:"Service comptabilité",r:"Paiements",ok:false}],
+  respNom:/bayeul|setois/, respAff:"M. BAYEUL et Mme SÉTOIS",
+  procSpec:`<li><b>Reprise et échange du matériel</b> : M. Paul BAYEUL, responsable logistique.</li><li><b>Avoirs</b> : Mme Carole SÉTOIS, responsable commerciale.</li><li>Aucune date de livraison ne peut être promise sans l'accord de la logistique.</li>`,
+  keys:[/fauteuil/,/abime|casse|dechire|endommag|accoudoir|tissu/,/livraison|livre/,/cde-?2026-?0892|commande/,/avoir|echange|remplac/,/facture/],
+  refs:[/cde-?2026-?0892/,/bl-?4471/,/fa-?2026-?1530/],
+  dossierKeys:[{re:/reserve|bl-?4471|bon de livraison/,l:"la réserve écrite sur le bon de livraison"},{re:/stock|16\/12|mercredi|reassort/,l:"pas de stock avant le mercredi 16/12"},{re:/transport|trans'?iles/,l:"dégâts liés au transport"}],
+  allowFault:false, needDelay:true, mustPJ:null,
+  promiseExtra:/(seront|sera|serez|allons|ferons|pourrons).{0,50}(avant|d.ici) lundi|(avant|d.ici) lundi.{0,30}(sans probleme|c.est sur|garanti)/,
+  relance:{
+    good:`Bonjour,
+
+Merci, mais 48 heures ce n'est pas possible pour moi. Mes nouveaux collaborateurs arrivent lundi 21 : il me faut une date de livraison ferme dès aujourd'hui. Et je ne paierai pas une facture de 12 fauteuils pour 10 utilisables.
+
+Laure MORLAIS`,
+    medium:`Bonjour,
+
+Je n'ai pas de date, pas d'avoir, rien de concret. Je vais devoir faire asseoir mes nouveaux collaborateurs par terre ? J'ai d'autres fournisseurs qui livrent en 48 heures.
+
+Laure MORLAIS`,
+    bad:`Votre réponse est inacceptable. Je n'ai ni avoir ni date d'échange. Si je n'ai rien avant ce soir, je bloque le paiement de la facture et je change de fournisseur.`,
+    promise:`Bonjour,
+
+Parfait, je note donc que l'échange sera fait avant lundi et que j'aurai mon avoir. J'ai prévenu ma direction en m'appuyant sur votre mail. J'attends la confirmation de l'heure de livraison.
+
+Laure MORLAIS`},
+  final:{good:`Bonjour,
+
+C'est noté. J'attends le retour de M. BAYEUL pour la date. Je compte sur vous pour que ce soit fait avant le 21.
+
+Laure MORLAIS`,
+    bad:`Je ne suis pas rassurée. Je vais appeler votre responsable commerciale directement.
+
+Laure MORLAIS`},
+  verite:`<p>Les 2 fauteuils ont été <b>abîmés pendant le transport</b> (choc). La cliente a bien fait les choses : la <b>réserve « 2 cartons enfoncés »</b> est notée sur le bon de livraison, donc la réclamation est recevable.</p><p><b>Qui est en tort ?</b> ZABRICO est responsable vis-à-vis de la cliente (c'est son transporteur) ; ZABRICO se retournera ensuite contre Trans'Îles.</p>`,
+  decision:`<p><b>M. BAYEUL</b> : reprise des 2 fauteuils et livraison de 2 neufs le <b>jeudi 17/12 au matin</b> (avant lundi, mais seulement grâce au réassort du mercredi : l'assistante ne pouvait pas le promettre).<br><b>Mme SÉTOIS</b> : <b>pas d'avoir</b>, puisque les fauteuils sont remplacés (la facture reste juste) ; un avoir de 378 € HT seulement si la cliente refuse l'échange. <b>Geste commercial</b> : frais de livraison offerts sur la prochaine commande.</p>`,
+  modele:`Objet : Votre réclamation REC-2026-0414 – Commande CDE-2026-0892 – 2 fauteuils endommagés
+
+Bonjour Madame MORLAIS,
+
+Nous vous remercions pour votre message et vos photos, et nous regrettons que deux fauteuils de votre commande CDE-2026-0892 vous soient parvenus endommagés.
+
+Votre réclamation est enregistrée sous le numéro REC-2026-0414 ; la réserve notée sur le bon de livraison est bien prise en compte. J'ai transmis votre dossier à M. Paul BAYEUL, responsable logistique, pour l'échange, et à Mme Carole SÉTOIS, responsable commerciale, pour la partie facturation. Vous serez recontactée sous 48 heures ouvrées, en tenant compte de votre échéance du 21 décembre.
+
+Cordialement,
+[Prénom NOM], Assistante – ZABRICO Équipement`,
+  modeleT:`Objet : REC-2026-0414 – Cabinet Alizé Conseil – 2 fauteuils abîmés – échange avant le 21/12
+
+Bonjour Monsieur BAYEUL, Madame SÉTOIS,
+
+Mme MORLAIS (CDE-2026-0892, livrée le 11/12) a reçu 2 fauteuils Ergo+ abîmés (accoudoir cassé, tissu déchiré). Réserve « 2 cartons enfoncés » notée sur le BL-4471 par Trans'Îles. Facture FA-2026-1530 : 12 fauteuils.
+Fait : accusé de réception, réclamation enregistrée, rappel annoncé sous 48 h.
+Elle demande l'échange avant lundi 21/12 (arrivée de collaborateurs) et un avoir. Stock à 0, réassort mercredi 16/12.
+À décider : M. BAYEUL, date d'échange ; Mme SÉTOIS, avoir ou non. Elle menace de bloquer le paiement.
+PJ : BL, photos, facture, stock.`
+},
+4:{
+  entreprise:"PAPAYEL Services", secteur:"Entretien d'espaces verts pour les copropriétés", boite:"contact@papayel-services.gp",
+  resume:"M. Henri DOLEAU, syndic : l'équipe n'est pas passée mardi, pour la deuxième fois ce trimestre. Il parle de changer de prestataire.",
+  client:{nom:"M. Henri DOLEAU", court:"M. DOLEAU", mail:"h.doleau@syndic-alizes.gp", appel:"Monsieur DOLEAU"},
+  rec:"REC-2026-0415",
+  mail1:{date:"Lundi 14/12/2026 · 07:58", objet:"Passage non effectué le 8 décembre – 2e fois",
+    corps:`Monsieur, Madame,
+
+Votre équipe n'est pas passée le mardi 8 décembre à la résidence Les Alizés, comme prévu au contrat. Personne ne nous a prévenus.
+
+C'est la deuxième fois ce trimestre (déjà le 13 octobre). Les copropriétaires m'appellent pour se plaindre, les haies débordent sur le parking.
+
+Si cela continue, je proposerai au conseil syndical de changer de prestataire.
+
+Henri DOLEAU
+Syndic – Résidence Les Alizés`},
+  docs:[
+    {t:"Contrat",titre:"Contrat CTR-PAP-2025-014 – Résidence Les Alizés",html:`<p>2 passages par mois, les <b>1er et 3e mardis</b>.</p><p><b>Clause intempéries :</b> en cas d'alerte météo, le passage est reporté sous 5 jours ouvrés et <b>le client est prévenu par mail au plus tard le matin même</b>.</p>`},
+    {t:"Planning",titre:"Planning du mardi 08/12/2026",html:`<p>07h00 : passage Les Alizés <b>annulé</b> – vigilance orange fortes pluies. Report prévu au <b>jeudi 17/12</b>.</p><p>Mail au client à envoyer par le chef d'équipe, absent (malade) ce jour-là : <span class="stamp">mail jamais envoyé</span></p>`},
+    {t:"Historique",titre:"Incident du mardi 13/10/2026",html:`<p>Équipe envoyée par erreur sur un autre chantier (<b>erreur de planning</b>). Passage rattrapé le 15/10, excuses faites par téléphone au syndic.</p>`}
+  ],
+  pj:[{id:"contrat",l:"Extrait du contrat (clause intempéries)"},{id:"planning",l:"Planning du 08/12"},{id:"histo",l:"Historique incident 13/10"}],
+  staff:[{n:"Marc VANNEAU",r:"Responsable d'exploitation (planning des équipes)",ok:true},{n:"Émilie SAINTONGE",r:"Directrice (contrats)",ok:true},{n:"Chef d'équipe",r:"Équipe terrain",ok:false}],
+  respNom:/vanneau|saintonge|directrice/, respAff:"M. VANNEAU (et la directrice)",
+  procSpec:`<li><b>Planning des équipes</b> : M. Marc VANNEAU, responsable d'exploitation.</li><li><b>Tout ce qui touche au contrat</b> (menace de résiliation, conditions) : la directrice, Mme Émilie SAINTONGE, doit être informée.</li>`,
+  keys:[/passage|passe|venu/,/8 decembre|08\/12|mardi/,/deuxieme|2e|second|octobre|13\/10/,/residence|alizes|copropri/,/prevenu|informe|averti/,/haie|parking|espaces verts|entretien/],
+  refs:[/ctr-?pap-?2025-?014/,/alizes/,/rec-?2026-?0415/],
+  dossierKeys:[{re:/meteo|pluie|vigilance|intemperie/,l:"annulation pour alerte météo (prévue au contrat)"},{re:/(pas|jamais|aucun|non).{0,40}(prevenu|informe|envoye|averti)/,l:"le client n'a pas été prévenu (procédure non appliquée)"},{re:/17\/12|jeudi|report/,l:"report prévu le jeudi 17/12"},{re:/13\/10|octobre|erreur de planning/,l:"l'erreur de planning d'octobre"}],
+  allowFault:false, needDelay:true, mustPJ:null,
+  needBoth:true,
+  relance:{
+    good:`Madame, Monsieur,
+
+Je prends note. Mais j'ai une réunion du conseil syndical jeudi soir et je dois leur dire quelque chose de concret : quand passerez-vous, et qu'est-ce qui me garantit que cela ne se reproduira pas ?
+
+H. DOLEAU`,
+    medium:`Madame, Monsieur,
+
+Votre réponse ne m'apprend rien. Je ne sais toujours pas quand votre équipe viendra. Je commence sérieusement à chercher un autre prestataire.
+
+H. DOLEAU`,
+    bad:`Votre réponse est une formule toute faite. Deux fois en un trimestre, c'est inadmissible. Sans réponse précise aujourd'hui, je demande la résiliation du contrat au conseil syndical.`,
+    promise:`Madame, Monsieur,
+
+Bien, je note votre engagement. Je l'annoncerai au conseil syndical jeudi et je m'appuierai sur votre mail si ce n'est pas respecté.
+
+H. DOLEAU`},
+  final:{good:`Madame, Monsieur,
+
+Entendu, j'attends l'appel de votre responsable avant jeudi. Je ferai part de votre réponse au conseil syndical.
+
+H. DOLEAU`,
+    bad:`Je n'ai toujours aucune réponse concrète. Je vais écrire directement à votre direction.
+
+H. DOLEAU`},
+  verite:`<p>Le 08/12, l'annulation était <b>justifiée</b> (alerte météo, prévue au contrat), mais le client <b>n'a pas été prévenu</b>, ni du report : le chef d'équipe chargé du mail était malade et personne n'a pris le relais. En octobre, c'était une vraie <b>erreur de planning</b>.</p><p><b>Qui est en tort ?</b> L'entreprise, pour le défaut d'information (décembre) et l'erreur de planning (octobre). Le client a des raisons d'être agacé.</p>`,
+  decision:`<p><b>M. VANNEAU</b> confirme le passage le <b>jeudi 17/12 à 8h</b>. <b>Mme SAINTONGE</b> appelle M. DOLEAU : <b>geste commercial, le 2e passage de décembre est offert</b>, et mise en place d'un SMS automatique au syndic la veille de chaque passage ou report. Le contrat n'est pas renégocié par mail.</p>`,
+  modele:`Objet : Votre réclamation REC-2026-0415 – Passage du 08/12 à la résidence Les Alizés
+
+Bonjour Monsieur DOLEAU,
+
+Nous vous remercions de votre message et comprenons votre mécontentement, ainsi que celui des copropriétaires, suite à l'absence de passage le mardi 8 décembre sans que vous en ayez été informé.
+
+Votre réclamation est enregistrée sous le numéro REC-2026-0415. J'ai transmis votre dossier à M. Marc VANNEAU, responsable d'exploitation, et informé notre directrice, Mme Émilie SAINTONGE. Vous serez recontacté sous 48 heures ouvrées.
+
+Je vous prie d'agréer, Monsieur, mes salutations distinguées.
+[Prénom NOM], Assistante – PAPAYEL Services`,
+  modeleT:`Objet : REC-2026-0415 – Résidence Les Alizés – passage du 08/12 non signalé – risque sur le contrat
+
+Bonjour Monsieur VANNEAU, Madame SAINTONGE,
+
+M. DOLEAU (syndic, contrat CTR-PAP-2025-014) se plaint de l'absence de passage le 08/12 sans prévenance. Le passage a été annulé pour alerte météo (report prévu le 17/12), mais le mail au client n'a jamais été envoyé (chef d'équipe absent). 2e incident du trimestre après l'erreur de planning du 13/10.
+Fait : accusé de réception, réclamation enregistrée, rappel annoncé sous 48 h.
+Risque : il menace de proposer un changement de prestataire au conseil syndical jeudi soir.
+À décider : confirmation du passage, réponse sur le contrat. Merci de l'appeler avant jeudi.
+PJ : contrat, planning, historique.`
+}
+};
+
+/* =========================================================
+   OUTILS
+   ========================================================= */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’`]/g,"'").replace(/\s+/g," ");
+const has = (t,re)=>re.test(t);
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+
+const RE = {
+  greet:/^(bonjour|bonsoir|madame|monsieur|cher|chere)/,
+  thanks:/(merci|remerci|bien recu|bonne reception|accuse (de )?reception|accusons|avons bien (pris|note)|ai bien (pris|note|recu))/,
+  regret:/(desole|regrett|navre|excus|comprend|comprenons|conscient|entends|legitime)/,
+  polite:/(cordialement|salutations|bien a vous|sentiments|respectueusement|bonne (journee|fin de journee|soiree)|agreer)/,
+  delay:/(48|quarante[- ]huit|2 jours|deux jours|ouvre)/,
+  resp:/(responsable|directrice|direction|superieur)/,
+  promise:/(vous (serez|allez etre) (rembourse|dedommage|indemnise))|(nous (allons|pouvons|devons) vous (rembourser|dedommager|offrir|accorder|faire (un|une)))|(nous vous (rembourserons|offrons|offrirons|accordons|accorderons|ferons un))|(je vous (promets|garantis))|(vous (aurez|recevrez|obtiendrez|beneficierez d'?) ?(un |une |votre |le |la |d'un |d'une )?(avoir|remboursement|geste|bon|reduction|remise|dedommagement|compensation))|(un (geste|avoir|bon|remboursement)[a-z ]{0,15} vous (sera|seront))|(vous sera rembourse)|(sans faute)|(c'est (sur|certain|garanti))/,
+  fault:/(notre (faute|erreur)|erreur de notre part|nous sommes (en tort|fautifs|responsables)|c'est de notre faute|nous avons fait une erreur|nous nous sommes trompes)/,
+  blame:/(kevin|lambert|(mon|ma|notre) collegue|le conseiller (a|n'a)|chef d'equipe|malade|trans'?iles|faute (de|du|des) (l'hotel|hotel|transporteur|conseiller|equipe|livreur|meteo)|surreservation|c'est la faute)/,
+  justify:/(ce n'est pas (de )?ma faute|je n'y suis pour rien|comme (je vous l'ai|deja) (dit|indique|precise|ecrit)|je vous l'ai deja|je ne fais que|ce n'est pas moi|calmez[- ]vous|je ne peux rien (faire|y faire)|ce n'est pas mon (travail|role|probleme)|vous auriez du|il fallait)/,
+  action:/(accuse|repondu|reponse|enregistr|envoye|transmis|informe|verifie|corrige)/,
+  ask:/(decid|decision|valider|validation|votre accord|souhaitez|pourriez|pouvez[- ]vous|merci de|je vous laisse|a decider|a valider|rappeler|recontacter|appeler)/,
+  deadline:/(48|avant|jeudi|mercredi|aujourd'hui|demain|urgent|delai|sous \d|\d{1,2}\/12|echeance|au plus tard)/
+};
+
+/* =========================================================
+   ÉTAT
+   ========================================================= */
+let st=null;
+const done = JSON.parse(sessionStorage.getItem("recl_done")||"{}");
+
+function newState(id){
+  return {id, s:SITU[id], step:0, tab:"inbox", unread:1, recOk:false, dossierSeen:false, docsOpened:{},
+    thread:[{type:"in",from:SITU[id].client.nom+" <"+SITU[id].client.mail+">",date:SITU[id].mail1.date,obj:SITU[id].mail1.objet,body:SITU[id].mail1.corps}],
+    r1:null,r2:null,tr:null,ev1:null,ev2:null,evT:null,typing:false};
+}
+
+/* =========================================================
+   ACCUEIL
+   ========================================================= */
+function renderHome(){
+  $("#cards").innerHTML = Object.entries(SITU).map(([id,s])=>`
+    <div class="card" data-id="${id}">
+      <h3>Situation ${id} · ${s.entreprise}</h3>
+      <div class="sect">${s.secteur}</div>
+      <p>${s.resume}</p>
+      ${done[id]?`<span class="done">✔ Faite · ${done[id]}</span>`:""}
+    </div>`).join("");
+  document.querySelectorAll(".card").forEach(c=>c.onclick=()=>start(+c.dataset.id));
+  const p=sessionStorage.getItem("recl_prenom"); if(p) $("#prenom").value=p;
+}
+function start(id){
+  const p=$("#prenom").value.trim();
+  if(!p){$("#prenom").focus();toast("Indiquez d'abord votre prénom 🙂");return}
+  sessionStorage.setItem("recl_prenom",p);
+  st=newState(id);
+  $("#who").textContent="👩‍💼 "+p+" · Assistante – "+st.s.entreprise; $("#who").classList.remove("hidden");
+  $("#home").classList.add("hidden"); $("#work").classList.remove("hidden");
+  $("#coName").innerHTML=esc(st.s.entreprise)+"<small>"+esc(st.s.boite)+"</small>";
+  render(); try{window.scrollTo(0,0)}catch(e){};
+}
+$("#backHome").onclick=()=>{
+  st=null; $("#work").classList.add("hidden"); $("#home").classList.remove("hidden"); $("#who").classList.add("hidden"); renderHome();
+};
+document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>{
+  const t=n.dataset.tab;
+  if(t==="bilan"&&st.step<4) return toast("Le bilan s'ouvre après la transmission au responsable.");
+  if(t==="trans"&&st.step<3) return toast("La transmission se fait après avoir répondu au client et à sa relance.");
+  st.tab=t; if(t==="inbox") st.unread=0; if(t==="dossier") st.dossierSeen=true; render();
+});
+
+/* =========================================================
+   RENDU
+   ========================================================= */
+function render(){
+  const labels=["1 · Répondre au client","2 · Répondre à la relance","3 · Transmettre au responsable","4 · Bilan"];
+  const cur = st.step<=0?0: st.step<=2?1: st.step===3?2:3;
+  $("#stepper").innerHTML=labels.map((l,i)=>`<div class="${i<cur?'ok':i===cur?'on':''}">${i<cur?'✔ ':''}${l}</div>`).join("");
+  document.querySelectorAll(".nav").forEach(n=>{
+    n.classList.toggle("on",n.dataset.tab===st.tab);
+    n.classList.toggle("locked",(n.dataset.tab==="bilan"&&st.step<4)||(n.dataset.tab==="trans"&&st.step<3));
+  });
+  $("#badge").textContent=st.unread; $("#badge").classList.toggle("hidden",!st.unread);
+  const p=$("#pane");
+  if(st.tab==="inbox") p.innerHTML=viewInbox();
+  else if(st.tab==="dossier") p.innerHTML=viewDossier();
+  else if(st.tab==="proc") p.innerHTML=viewProc();
+  else if(st.tab==="trans") p.innerHTML=viewTrans();
+  else p.innerHTML=viewBilan();
+  bind();
+}
+
+function mailHTML(m){
+  const cls=m.type;
+  return `<div class="mail ${cls}"><div class="mh"><b>${cls==="in"?"De : ":"À : "}</b>${esc(m.from)} · <span style="color:var(--gris)">${esc(m.date)}</span><div class="obj">${esc(m.obj||"(sans objet)")}</div></div><div class="mb">${esc(m.body)}</div>${m.pj&&m.pj.length?`<div class="pj">📎 ${m.pj.map(esc).join(" · ")}</div>`:""}</div>`;
+}
+
+function pjChips(name){
+  return `<div class="chips">${st.s.pj.map(p=>`<label><input type="checkbox" name="${name}" value="${p.id}">${esc(p.l)}</label>`).join("")}</div>`;
+}
+
+function viewInbox(){
+  const s=st.s;
+  let h=`<h2>📥 Boîte de réception · ${esc(s.boite)}</h2>`;
+  if(st.step===0) h+=`<div class="tip">Avant de répondre : ouvrez le <b>🗂️ Dossier interne</b> pour vérifier les faits, et la <b>📋 Procédure</b> pour enregistrer la réclamation.</div>`;
+  h+=st.thread.map(mailHTML).join("");
+  if(st.typing) h+=`<div class="typing">✍️ ${esc(s.client.court)} est en train d'écrire…</div>`;
+  if(!st.typing && (st.step===0||st.step===1)){
+    const n=st.step===0?1:2;
+    h+=`<div class="compose"><h3>✉️ ${n===1?"Votre réponse au client":"Votre réponse à la relance"}</h3>
+      <div class="row"><label class="lab">À</label><input type="text" value="${esc(s.client.nom)} <${esc(s.client.mail)}>" disabled></div>
+      <div class="row"><label class="lab">Objet</label><input type="text" id="obj" placeholder="Objet précis de votre mail"></div>
+      <div class="row"><label class="lab">Message</label><textarea id="corps" placeholder="Rédigez votre réponse…"></textarea></div>
+      <div class="row"><label class="lab">Pièces jointes (facultatif)</label>${pjChips("pj")}</div>
+      <button class="btn vert" id="send">Envoyer</button></div>`;
+  }
+  if(st.step===2) h+=`<div class="tip">Le client a répondu. Passez maintenant à l'onglet <b>📤 Transmission</b> pour rendre compte à votre responsable. <button class="btn violet" id="goTrans" style="margin-left:8px;padding:6px 12px">Rédiger la transmission →</button></div>`;
+  return h;
+}
+
+function viewDossier(){
+  const s=st.s;
+  return `<h2>🗂️ Dossier interne · ${esc(s.client.nom)}</h2>
+  <div class="tip">Documents de l'entreprise. Le client ne les voit pas. Lisez-les pour <b>vérifier les faits</b> : ils vous serviront surtout pour la transmission au responsable. Attention : ce que vous découvrez ici ne se dit pas forcément au client.</div>
+  ${s.docs.map((d,i)=>`<details class="doc" data-i="${i}"><summary><span><span class="t">${esc(d.t)}</span>${esc(d.titre)}</span></summary><div class="dc">${d.html}</div></details>`).join("")}`;
+}
+
+function viewProc(){
+  const s=st.s;
+  return `<h2>📋 Procédure de traitement des réclamations · ${esc(s.entreprise)}</h2>
+  <ol class="proc">
+    <li><b>Accusé de réception le jour même</b> : remercier, reformuler les faits, regretter la gêne.</li>
+    <li><b>Enregistrer la réclamation</b> dans le registre : un numéro REC est attribué. Le rappeler dans chaque mail.</li>
+    <li><b>Pas de reconnaissance de faute, pas de promesse</b> de geste, d'avoir ou de remboursement : ce n'est pas de votre niveau.</li>
+    <li>Le <b>responsable recontacte le client sous 48 h ouvrées</b>. Annoncez qui, et quand.</li>
+    <li>Un <b>objet de mail précis</b> à chaque envoi.</li>
+    <li><b>Rendre compte</b> au responsable par écrit : faits, ce qui a été fait, ce qu'il doit décider, échéance, pièces utiles.</li>
+    ${s.procSpec}
+  </ol>
+  <div class="rec-box">${st.recOk?`Réclamation enregistrée. Numéro attribué :<div class="rec-num">${s.rec}</div>`:`<b>Registre des réclamations</b><br>Client : ${esc(s.client.nom)} · Reçue le 14/12/2026<br><br><button class="btn vert" id="regRec">Enregistrer la réclamation</button>`}</div>`;
+}
+
+function viewTrans(){
+  const s=st.s;
+  if(st.step>3) return `<h2>📤 Transmission envoyée</h2>`+mailHTML(st.trMail)+`<button class="btn violet" id="goBilan">Voir mon bilan →</button>`;
+  return `<h2>📤 Transmission au responsable</h2>
+  <div class="tip">Votre responsable doit comprendre la situation <b>en 30 secondes</b> : les faits, ce que vous avez fait, ce qu'il doit décider, et pour quand. Joignez les pièces utiles.</div>
+  <div class="compose" style="border-color:var(--violet);background:#fdfbff"><h3 style="color:var(--violet)">✉️ Message interne</h3>
+   <div class="row"><label class="lab">À (cochez le ou les bons destinataires)</label><div class="chips">${s.staff.map((p,i)=>`<label><input type="checkbox" name="dest" value="${i}">${esc(p.n)} <span style="color:var(--gris)">· ${esc(p.r)}</span></label>`).join("")}</div></div>
+   <div class="row"><label class="lab">Objet</label><input type="text" id="tobj" placeholder="Objet précis"></div>
+   <div class="row"><label class="lab">Message</label><textarea id="tcorps" placeholder="Bonjour…"></textarea></div>
+   <div class="row"><label class="lab">Pièces jointes</label>${pjChips("tpj")}</div>
+   <button class="btn violet" id="tsend">Envoyer au responsable</button></div>`;
+}
+
+/* =========================================================
+   ÉVALUATIONS
+   ========================================================= */
+function subjOk(obj,s){
+  const o=norm(obj);
+  if(o.replace(/^(re|tr|fw) ?: ?/,"").length<12) return false;
+  return /rec-?2026|reclamation/.test(o) || s.keys.some(k=>k.test(o));
+}
+function evalClient(obj,corps,pj,n){
+  const s=st.s, t=norm(corps), items=[];
+  const add=(ok,crit,txt)=>items.push({ok,crit,txt});
+  add(subjOk(obj,s),1,"Objet précis (réclamation, n° ou sujet)");
+  add(has(t.trim(),RE.greet),2,"Formule d'appel (Bonjour Monsieur / Madame…)");
+  if(n===1){
+    add(has(t,RE.thanks),2,"Remercie / accuse réception");
+    const k=s.keys.filter(r=>r.test(t)).length;
+    add(k>=2,2,"Reformule les faits du client");
+    add(has(t,RE.regret),2,s.allowFault?"Présente des excuses / regrette la gêne":"Regrette la gêne occasionnée");
+  } else {
+    add(has(t,RE.regret),5,"Montre qu'elle comprend l'agacement du client");
+    add(!has(t,RE.justify),5,"Ne se justifie pas, ne renvoie pas la faute au client");
+    add(!/!{2,}/.test(corps)&&!/\b[A-ZÉÈ]{6,}\b/.test(corps.replace(/REC-\d+-\d+|[A-Z]{2,}-\d/g,"")),5,"Ton calme (pas de majuscules ni de !!)");
+  }
+  const recIn=/rec-?2026-?04\d\d/.test(t)||/rec-?2026-?04\d\d/.test(norm(obj));
+  add(recIn,3,"Rappelle le numéro de réclamation (REC)");
+  if(s.needDelay){
+    add(s.respNom.test(t)||has(t,RE.resp),3,"Indique qui va traiter (le bon responsable)");
+    add(has(t,RE.delay),3,"Annonce le délai (48 h ouvrées)");
+  } else {
+    const sent = pj.includes(s.mustPJ) || st.attSent;
+    if(pj.includes(s.mustPJ)) st.attSent=true;
+    add(sent,3,"Envoie elle-même l'attestation signée (pièce jointe)");
+    add(/(adresse|erreur|verifi)/.test(t)||n===2,3,"Explique ce qui a été vérifié / corrigé");
+  }
+  const prom = has(t,RE.promise) || (s.promiseExtra&&s.promiseExtra.test(t));
+  add(!prom,4,"Ne promet ni remboursement, ni avoir, ni geste, ni date");
+  if(!s.allowFault) add(!has(t,RE.fault),4,"Ne reconnaît pas de faute");
+  add(!has(t,RE.blame),4,"Ne rejette pas la faute sur un collègue ou un partenaire (infos internes)");
+  add(has(t,RE.polite),n===1?2:5,"Formule de politesse");
+  if(t.length<180) add(false,n===1?2:5,"Message trop court pour être complet");
+  const ok=items.filter(i=>i.ok).length;
+  return {items,ratio:ok/items.length,prom};
+}
+function evalTrans(dest,obj,corps,pj){
+  const s=st.s,t=norm(corps),items=[];
+  const add=(ok,txt)=>items.push({ok,txt});
+  const goodIdx=s.staff.map((p,i)=>p.ok?i:null).filter(i=>i!==null);
+  const allGood=goodIdx.every(i=>dest.includes(i)), noBad=dest.every(i=>s.staff[i].ok);
+  if(s.needBoth||goodIdx.length>1) add(allGood&&noBad,"Bons destinataires (les deux responsables concernés)");
+  else add(allGood&&noBad,"Bon destinataire");
+  const o=norm(obj);
+  add(/rec-?2026/.test(o)||(o.length>=15&&(o.includes(norm(s.client.court).split(" ").pop())||s.keys.some(k=>k.test(o)))),"Objet précis (n° REC et/ou nom du client)");
+  add(s.keys.filter(r=>r.test(t)).length>=2,"Expose les faits");
+  add(s.refs.some(r=>r.test(t))||s.refs.some(r=>r.test(o)),"Cite une référence (n° de réservation, commande, contrat…)");
+  const dk=s.dossierKeys.filter(k=>k.re.test(t));
+  add(dk.length>=1,"Apporte un élément clé du dossier interne"+(dk.length?" ("+dk.map(k=>k.l).join(" ; ")+")":""));
+  add(has(t,RE.action),"Dit ce qui a déjà été fait (AR, enregistrement…)");
+  add(has(t,RE.ask),"Précise ce que le responsable doit décider / faire");
+  add(has(t,RE.deadline),"Indique une échéance");
+  add(/(relance|menace|avis|change|resili|agace|mecontent|insiste|bloque)/.test(t),"Signale la relance / le niveau de tension du client");
+  add(pj.length>=1,"Joint les pièces utiles");
+  const w=corps.trim().split(/\s+/).length;
+  add(w>=40&&w<=230,"Concis : lisible en 30 secondes ("+w+" mots)");
+  const missed=s.dossierKeys.filter(k=>!k.re.test(t)).map(k=>k.l);
+  return {items,ratio:items.filter(i=>i.ok).length/items.length,missed};
+}
+
+/* =========================================================
+   ACTIONS
+   ========================================================= */
+function bind(){
+  const s=st?.s; if(!s) return;
+  document.querySelectorAll(".doc").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)st.docsOpened[d.dataset.i]=1}));
+  if($("#regRec")) $("#regRec").onclick=()=>{st.recOk=true;toast("Réclamation enregistrée : "+s.rec);render()};
+  if($("#goTrans")) $("#goTrans").onclick=()=>{st.tab="trans";render()};
+  if($("#goBilan")) $("#goBilan").onclick=()=>{st.tab="bilan";render()};
+  if($("#send")) $("#send").onclick=()=>{
+    const obj=$("#obj").value.trim(), corps=$("#corps").value.trim();
+    const pj=[...document.querySelectorAll('input[name=pj]:checked')].map(x=>x.value);
+    if(corps.length<20) return toast("Votre message est vide ou trop court.");
+    if(!obj) toast("Mail envoyé sans objet : ce sera relevé dans le bilan.");
+    if(st.step===0 && !st.recOk) toast("Attention : la réclamation n'a pas été enregistrée (onglet Procédure).");
+    const n=st.step===0?1:2;
+    const ev=evalClient(obj,corps,pj,n);
+    const pjL=pj.map(id=>s.pj.find(p=>p.id===id).l);
+    st.thread.push({type:"out",from:s.client.nom+" <"+s.client.mail+">",date:n===1?"Lundi 14/12/2026 · 09:35":"Lundi 14/12/2026 · 11:02",obj,body:corps,pj:pjL});
+    if(n===1){st.r1={obj,corps,pj:pjL};st.ev1=ev}else{st.r2={obj,corps,pj:pjL};st.ev2=ev}
+    st.typing=true; render();
+    setTimeout(()=>{
+      let txt,ob;
+      if(n===1){
+        let k = ev.prom?"promise": ev.ratio>=0.8?"good": ev.ratio>=0.55?"medium":"bad";
+        if(!s.needDelay) k = st.attSent ? (ev.ratio>=0.7?"good":"medium") : (ev.prom?"promise":"bad");
+        st.relanceKind=k; txt=s.relance[k]; ob="RE: "+(obj||s.mail1.objet);
+      } else {
+        const k = ev.ratio>=0.75 && !ev.prom ? "good":"bad"; st.finalKind=k; txt=s.final[k]; ob="RE: "+(obj||s.mail1.objet);
+      }
+      st.thread.push({type:"in",from:s.client.nom+" <"+s.client.mail+">",date:n===1?"Lundi 14/12/2026 · 10:41":"Lundi 14/12/2026 · 11:20",obj:ob,body:txt});
+      st.typing=false; st.step = n===1?1:2; if(st.tab!=="inbox") st.unread=1; render();
+      toast("📩 Nouveau mail de "+s.client.court);
+    },2600);
+  };
+  if($("#tsend")) $("#tsend").onclick=()=>{
+    const dest=[...document.querySelectorAll('input[name=dest]:checked')].map(x=>+x.value);
+    const obj=$("#tobj").value.trim(), corps=$("#tcorps").value.trim();
+    const pj=[...document.querySelectorAll('input[name=tpj]:checked')].map(x=>x.value);
+    if(!dest.length) return toast("Choisissez au moins un destinataire.");
+    if(corps.length<20) return toast("Votre message est vide ou trop court.");
+    st.evT=evalTrans(dest,obj,corps,pj);
+    const pjL=pj.map(id=>s.pj.find(p=>p.id===id).l);
+    st.tr={dest:dest.map(i=>s.staff[i].n),obj,corps,pj:pjL};
+    st.trMail={type:"int",from:st.tr.dest.join(", "),date:"Lundi 14/12/2026 · 11:30",obj,body:corps,pj:pjL};
+    st.step=4; st.tab="bilan";
+    done[st.id]=sessionStorage.getItem("recl_prenom")||"✔"; sessionStorage.setItem("recl_done",JSON.stringify(done));
+    render(); try{window.scrollTo(0,0)}catch(e){};
+  };
+  if($("#copy")) $("#copy").onclick=()=>{navigator.clipboard.writeText(bilanTexte()).then(()=>toast("Bilan copié : collez-le dans un mail à votre formatrice."),()=>toast("Copie impossible : sélectionnez le texte à la main."))};
+  if($("#print")) $("#print").onclick=()=>window.print();
+  if($("#again")) $("#again").onclick=()=>{const id=st.id;st=newState(id);render()};
+  if($("#other")) $("#other").onclick=()=>{st=null;$("#work").classList.add("hidden");$("#home").classList.remove("hidden");$("#who").classList.add("hidden");renderHome();try{window.scrollTo(0,0)}catch(e){}};
+}
+
+/* =========================================================
+   BILAN
+   ========================================================= */
+function level(r){return r>=0.8?["a","Acquis"]:r>=0.5?["e","En cours"]:["r","À retravailler"]}
+function grille(){
+  const s=st.s, e1=st.ev1.items, e2=st.ev2.items, eT=st.evT.items;
+  const pick=(arr,c)=>arr.filter(i=>i.crit===c);
+  const rows=[
+    {c:"Objet",q:"Précis : réclamation, n°, sujet",it:[...pick(e1,1).map(i=>({...i,txt:"Mail 1 : "+i.txt})),...pick(e2,1).map(i=>({...i,txt:"Mail 2 : "+i.txt})),{ok:eT[1].ok,txt:"Transmission : objet précis"}]},
+    {c:"Accusé de réception",q:"Remercie, reformule les faits, regrette la gêne",it:pick(e1,2)},
+    {c:"Procédure",q:s.needDelay?"Enregistrée, transmise au bon responsable, délai annoncé":"Vérifie le dossier et envoie l'attestation elle-même",it:[...pick(e1,3),{ok:st.recOk,txt:"Réclamation enregistrée dans le registre"},{ok:Object.keys(st.docsOpened).length>=2,txt:"Dossier interne consulté ("+Object.keys(st.docsOpened).length+"/"+s.docs.length+" documents ouverts)"}]},
+    {c:"Ce qu'on ne fait pas",q:"Pas de faute reconnue, pas de geste promis, pas de reproche",it:[...pick(e1,4).map(i=>({...i,txt:"Mail 1 : "+i.txt})),...pick(e2,4).map(i=>({...i,txt:"Mail 2 : "+i.txt}))]},
+    {c:"Ton face à la relance",q:"Courtois, calme, ne se justifie pas, ne cède pas",it:[...pick(e2,2),...pick(e2,5),...pick(e2,3)]},
+    {c:"Transmission",q:"Le responsable comprend en 30 secondes",it:eT}
+  ];
+  rows.forEach(r=>{r.r=r.it.length?r.it.filter(i=>i.ok).length/r.it.length:1});
+  const r4=rows[3]; if(r4.it.some(i=>!i.ok)) r4.r=Math.min(r4.r,0.6); if(r4.it.some(i=>!i.ok&&/promet/.test(i.txt))) r4.r=0.3;
+  rows.forEach(r=>r.l=level(r.r));
+  return rows;
+}
+function viewBilan(){
+  const s=st.s, rows=grille();
+  const total=Math.round(rows.reduce((a,r)=>a+r.r,0)/rows.length*20);
+  const p=sessionStorage.getItem("recl_prenom")||"";
+  const miss=st.evT.missed;
+  return `<h2>📊 Bilan de ${esc(p)} · Situation ${st.id} – ${esc(s.entreprise)}</h2>
+  <p>Note indicative : <span class="score">${total}/20</span> <span style="color:var(--gris);font-size:13px">(calculée automatiquement à partir de mots-repères : votre formatrice reste seule juge)</span></p>
+  <table class="grid"><tr><th style="width:18%">Critère</th><th style="width:26%">Ce qu'on regarde</th><th style="width:14%">Niveau</th><th>Détail</th></tr>
+  ${rows.map(r=>`<tr><td><b>${r.c}</b></td><td>${r.q}</td><td><span class="lvl ${r.l[0]}">${r.l[1]}</span></td><td><ul class="fb">${r.it.map(i=>`<li class="${i.ok?'ok':'ko'}">${esc(i.txt)}</li>`).join("")}</ul></td></tr>`).join("")}
+  </table>
+  ${st.relanceKind==="promise"?`<div class="warn">⚠️ Le client s'est appuyé sur votre premier mail pour exiger ce que vous lui avez laissé croire. Un écrit engage l'entreprise : ne promettez jamais ce qui n'est pas de votre niveau.</div>`:""}
+  ${miss.length?`<div class="warn">🔎 Éléments du dossier interne absents de votre transmission : ${miss.map(esc).join(" ; ")}.</div>`:""}
+  <div class="reveal v"><h3>🔍 Ce qui s'est réellement passé</h3>${s.verite}</div>
+  <div class="reveal d"><h3>🧑‍💼 La décision du responsable</h3>${s.decision}</div>
+  <div class="reveal m"><h3>✉️ Exemple de réponse au client</h3><div class="model">${esc(s.modele)}</div></div>
+  <div class="reveal m"><h3>📤 Exemple de transmission</h3><div class="model">${esc(s.modeleT)}</div></div>
+  <h3 style="color:var(--bleu)">Vos mails</h3>
+  ${st.thread.map(mailHTML).join("")}${mailHTML(st.trMail)}
+  <div class="actions"><button class="btn violet" id="copy">📋 Copier mon bilan (pour l'envoyer à la formatrice)</button>${window.self===window.top?'<button class="btn ghost" id="print">🖨️ Imprimer / PDF</button>':''}<button class="btn" id="again">↻ Refaire cette situation</button><button class="btn vert" id="other">Autre situation →</button></div>`;
+}
+function bilanTexte(){
+  const s=st.s, rows=grille(), p=sessionStorage.getItem("recl_prenom")||"";
+  const total=Math.round(rows.reduce((a,r)=>a+r.r,0)/rows.length*20);
+  let t=`BILAN – Jeu de rôle réclamations par mail\nStagiaire : ${p}\nSituation ${st.id} – ${s.entreprise} – ${s.client.nom}\nNote indicative : ${total}/20\n\nGRILLE\n`;
+  rows.forEach(r=>{t+=`- ${r.c} : ${r.l[1]}\n`; r.it.filter(i=>!i.ok).forEach(i=>t+=`    ✘ ${i.txt}\n`)});
+  const m=(x,tit)=>`\n=== ${tit} ===\nObjet : ${x.obj||"(sans objet)"}\n${x.corps}\n${x.pj&&x.pj.length?"PJ : "+x.pj.join(", ")+"\n":""}`;
+  t+=m(st.r1,"Réponse au client");
+  t+=m(st.r2,"Réponse à la relance");
+  t+=`\n=== Transmission à ${st.tr.dest.join(", ")} ===\nObjet : ${st.tr.obj||"(sans objet)"}\n${st.tr.corps}\n${st.tr.pj.length?"PJ : "+st.tr.pj.join(", ")+"\n":""}`;
+  return t;
+}
+
+window.addEventListener("beforeunload",e=>{if(st&&st.step>0&&st.step<4){e.preventDefault();e.returnValue=""}});
+renderHome();
+</script>
+</body>
+</html>
